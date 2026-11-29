@@ -52,8 +52,8 @@ Plan de implementación del take-home de Design Engineer. Se trabaja por fases (
 
 ## 2. Stack y por qué
 
-- **Node 24 LTS** en `.nvmrc`; `engines: ">=22.22"` (lo pide React Router 8; Vite 8 pide 20.19+ o 22.12+). Funciona con 22.22+, 24 y 26.
-- **Versiones verificadas en npm (29 nov 2026):** Vite 8.4 · React 19.3 · TypeScript **6.0.3** (TS 7 ya salió, pero typescript-eslint 8.74 solo soporta < 6.1) · TanStack Query 5.108 · Zustand 5.1 · Motion 14 · React Router 8.5 · `radix-ui` 1.8 · Vitest 5.1 · ESLint 10 · Prettier 3.10 · concurrently 10 · json-server **0.17.4 fijo** (lo pide el brief; la 1.0 sigue en beta).
+- **Node 24 LTS** en `.nvmrc`; `engines: "^22.13.0 || >=24"` (el mínimo lo pone ESLint 10; Vite 8 pide 22.12+). Probado en un clon limpio con Node 22.19 (Windows, Git Bash) y 22.23.
+- **Versiones verificadas en npm (29 nov 2026):** Vite 8.4 · React 19.3 · TypeScript **6.0.3** (TS 7 ya salió, pero typescript-eslint 8.74 solo soporta < 6.1) · TanStack Query 5.108 · Zustand 5.1 · Motion 14 · React Router **7.18** (el 8.5 exige Node 22.22+; con Node 22.19 salían avisos `EBADENGINE` y no usamos nada exclusivo del 8) · `radix-ui` 1.8 · Vitest 5.1 · ESLint 10 · Prettier 3.10 · concurrently 10 · json-server **0.17.4 fijo** (lo pide el brief; la 1.0 sigue en beta).
 - **Vite 8** (estable desde marzo 2026).
 - **TanStack Query** para estado del servidor: polling, optimismo, rollback.
 - **Zustand + persist** para carrito y perfil: separa con claridad estado del servidor vs local.
@@ -607,7 +607,7 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 ```
 # Grano: pide desde el celular, recoge en barra
-Node 24 LTS (mín. 22.22) · npm install · npm run dev
+Node 24 LTS (mín. 22.13) · npm install · npm run dev
 Cliente: localhost:5173 · Barra: localhost:5173/barra · mock en :3001 (600 ms)
 Errores a propósito: agrega ?falla a la URL. Cada `npm run dev` reinicia los datos.
 Idea: Grano. Pantallas: Menú+pedido y Cola, porque ahí viven las 4 preguntas.

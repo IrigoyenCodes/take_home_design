@@ -13,7 +13,7 @@ Take-home de Design Engineer. Grano es una cafetería ficticia: el **cliente** p
 
 - `npm install` · `npm run dev` (seed + json-server en :3001 + Vite en :5173)
 - `npm run test` · `npm run typecheck` · `npm run lint`
-- Node 24 LTS (`.nvmrc`); mínimo 22.22 (`engines`). TypeScript 6.0 (no 7: typescript-eslint aún no lo soporta).
+- Node 24 LTS (`.nvmrc`); mínimo 22.13 (`engines`, lo pide ESLint 10). TypeScript 6.0 (no 7: typescript-eslint aún no lo soporta). React Router 7 (no 8: el 8 exige Node 22.22+ y no usamos nada nuevo de él).
 
 Antes de dar por terminada una tarea: `npm run typecheck && npm run lint && npm run test` deben pasar.
 
