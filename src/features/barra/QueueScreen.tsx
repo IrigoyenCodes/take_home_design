@@ -1,4 +1,4 @@
-import { LayoutGroup, MotionConfig } from 'motion/react';
+import { LayoutGroup } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useDocumentTheme, useDocumentTitle } from '../../app/useDocumentTheme';
@@ -6,7 +6,6 @@ import { soldOutCount } from '../../domain/categories';
 import { allDay, queueColumns } from '../../domain/queue';
 import { indexMenu } from '../../domain/types';
 import type { LocationId } from '../../domain/types';
-import { motionTokens } from '../../lib/motion';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { useNow } from '../../lib/useNow';
 import { useWakeLock } from '../../lib/useWakeLock';
@@ -52,62 +51,59 @@ export function QueueScreen() {
   const pending = orders.data ? columns.recibido.length : null;
   useDocumentTitle(pending === null ? 'Barra · Grano' : `(${pending}) Barra · Grano`);
 
-  const { base, easeOut } = motionTokens();
   const failing = orders.isError && orders.data !== undefined;
 
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: base, ease: easeOut }}>
-      <div className={styles.screen}>
-        <QueueHeader
-          locationId={locationId}
-          locations={locations.data}
-          onLocationChange={(id) => setParams({ sucursal: id }, { replace: true })}
-          updatedAt={orders.dataUpdatedAt}
-          failing={failing}
-          soldOut={menu.data ? soldOutCount(menu.data, locationId) : 0}
-          onOpenAvailability={() => setAvailabilityOpen(true)}
-          undoLabel={actions.last?.label}
-          onUndo={actions.undoLast}
-          wakeLock={wakeLock}
-        />
+    <div className={styles.screen}>
+      <QueueHeader
+        locationId={locationId}
+        locations={locations.data}
+        onLocationChange={(id) => setParams({ sucursal: id }, { replace: true })}
+        updatedAt={orders.dataUpdatedAt}
+        failing={failing}
+        soldOut={menu.data ? soldOutCount(menu.data, locationId) : 0}
+        onOpenAvailability={() => setAvailabilityOpen(true)}
+        undoLabel={actions.last?.label}
+        onUndo={actions.undoLast}
+        wakeLock={wakeLock}
+      />
 
-        <main className={styles.main} aria-busy={orders.isPending}>
-          {orders.isPending ? (
-            <QueueSkeleton wide={wide} />
-          ) : !orders.data ? (
-            <ErrorState
-              title="No pudimos cargar la cola"
-              detail="Revisa la conexión. Los pedidos no se pierden: siguen en el sistema."
-              onRetry={() => void orders.refetch()}
-              retrying={orders.isFetching}
-            />
-          ) : (
-            <>
-              {failing && <StaleBanner updatedAt={orders.dataUpdatedAt} />}
-              {menu.data && <AllDayStrip entries={strip} />}
-              <LayoutGroup>
-                <QueueBoard
-                  wide={wide}
-                  columns={columns}
-                  menuById={menuById}
-                  onAdvance={actions.advance}
-                  onRevert={actions.revert}
-                />
-              </LayoutGroup>
-            </>
-          )}
-        </main>
+      <main className={styles.main} aria-busy={orders.isPending}>
+        {orders.isPending ? (
+          <QueueSkeleton wide={wide} />
+        ) : !orders.data ? (
+          <ErrorState
+            title="No pudimos cargar la cola"
+            detail="Revisa la conexión. Los pedidos no se pierden: siguen en el sistema."
+            onRetry={() => void orders.refetch()}
+            retrying={orders.isFetching}
+          />
+        ) : (
+          <>
+            {failing && <StaleBanner updatedAt={orders.dataUpdatedAt} />}
+            {menu.data && <AllDayStrip entries={strip} />}
+            <LayoutGroup>
+              <QueueBoard
+                wide={wide}
+                columns={columns}
+                menuById={menuById}
+                onAdvance={actions.advance}
+                onRevert={actions.revert}
+              />
+            </LayoutGroup>
+          </>
+        )}
+      </main>
 
-        <AvailabilitySheet
-          open={availabilityOpen}
-          onOpenChange={setAvailabilityOpen}
-          locationId={locationId}
-          locationName={locationName}
-          menu={menu}
-          onSetSoldOut={actions.setItemSoldOut}
-        />
-      </div>
-    </MotionConfig>
+      <AvailabilitySheet
+        open={availabilityOpen}
+        onOpenChange={setAvailabilityOpen}
+        locationId={locationId}
+        locationName={locationName}
+        menu={menu}
+        onSetSoldOut={actions.setItemSoldOut}
+      />
+    </div>
   );
 }
 

@@ -1,0 +1,71 @@
+.box {
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border: var(--border-strong) solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.title {
+  display: grid;
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--rule-thick) solid var(--color-ink);
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+
+.per {
+  font-size: var(--text-12);
+  font-weight: var(--weight-regular);
+  color: var(--color-ink-muted);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-14);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.table tr:last-child th,
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table th {
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+.table td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.value {
+  display: inline-block;
+}
+
+.protein th,
+.protein td {
+  font-size: var(--text-20);
+  font-weight: var(--weight-heavy);
+}
+
+.protein td {
+  color: var(--color-accent);
+}
+
+.delta {
+  margin-right: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-12);
+  font-weight: var(--weight-semibold);
+}

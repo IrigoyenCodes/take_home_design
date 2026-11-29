@@ -1,0 +1,12 @@
+.line {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-snug);
+  color: var(--color-ink-muted);
+}
+
+.protein {
+  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+}

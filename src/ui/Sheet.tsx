@@ -8,6 +8,12 @@ interface SheetProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** Next to the title, e.g. the price of a product. */
+  titleAside?: ReactNode;
+  /** Stays fixed under the scrolling body: the sheet's main action. */
+  footer?: ReactNode;
+  /** Above 900 px: a panel from the right (default) or a centered dialog. */
+  wide?: 'side' | 'center';
   children: ReactNode;
 }
 
@@ -19,10 +25,19 @@ function keepOpenForToasts(event: { target: EventTarget | null; preventDefault: 
 }
 
 /**
- * Bottom sheet under 900 px, side panel from the right above it. Radix handles focus trap,
- * Esc, focus return to the trigger and aria-modal; the CSS handles the two shapes.
+ * Bottom sheet under 900 px; above it, a side panel or a centered dialog. Radix handles focus
+ * trap, Esc, focus return to the trigger and aria-modal; the CSS handles the shapes.
  */
-export function Sheet({ open, onOpenChange, title, description, children }: SheetProps) {
+export function Sheet({
+  open,
+  onOpenChange,
+  title,
+  description,
+  titleAside,
+  footer,
+  wide = 'side',
+  children,
+}: SheetProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -30,12 +45,16 @@ export function Sheet({ open, onOpenChange, title, description, children }: Shee
         {/* Without a description, aria-describedby={undefined} tells Radix it is intentional. */}
         <Dialog.Content
           className={styles.content}
+          data-wide={wide}
           onInteractOutside={keepOpenForToasts}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <header className={styles.header}>
             <div className={styles.grabber} aria-hidden="true" />
-            <Dialog.Title className={styles.title}>{title}</Dialog.Title>
+            <div className={styles.titleRow}>
+              <Dialog.Title className={styles.title}>{title}</Dialog.Title>
+              {titleAside}
+            </div>
             {description && (
               <Dialog.Description className={styles.description}>{description}</Dialog.Description>
             )}
@@ -43,7 +62,10 @@ export function Sheet({ open, onOpenChange, title, description, children }: Shee
               <IconClose />
             </Dialog.Close>
           </header>
-          <div className={styles.body}>{children}</div>
+          <div className={styles.body} data-has-footer={footer ? true : undefined}>
+            {children}
+          </div>
+          {footer && <div className={styles.footer}>{footer}</div>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -52,8 +52,20 @@
   background: var(--color-line-strong);
 }
 
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-20);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
 .title {
   margin: 0;
+  font-family: var(--font-sans);
   font-size: var(--text-24);
   font-weight: var(--weight-heavy);
   line-height: var(--leading-snug);
@@ -90,6 +102,15 @@
   padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 
+.body[data-has-footer] {
+  padding-bottom: var(--space-4);
+}
+
+.footer {
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+}
+
 /* ≥ 900 px: side panel from the right, full height. */
 @media (min-width: 900px) {
   .content {
@@ -114,6 +135,26 @@
 
   .close {
     top: var(--space-5);
+  }
+
+  .content[data-wide='center'] {
+    inset: 50% auto auto 50%;
+    width: min(var(--width-dialog), calc(100vw - var(--space-7)));
+    max-height: var(--height-sheet);
+    border-radius: var(--radius-sheet);
+    transform: translate(-50%, -50%);
+    animation-name: dialog-in;
+  }
+
+  .content[data-wide='center'][data-state='closed'] {
+    animation-name: fade-out;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
   }
 }
 
@@ -156,11 +197,12 @@
 /* Reduced motion: the sheet fades instead of sliding. */
 @media (prefers-reduced-motion: reduce) {
   .content,
-  .content[data-state='closed'] {
+  .content[data-wide] {
     animation-name: fade-in;
   }
 
-  .content[data-state='closed'] {
+  .content[data-state='closed'],
+  .content[data-wide][data-state='closed'] {
     animation-name: fade-out;
   }
 }

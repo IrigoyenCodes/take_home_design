@@ -108,6 +108,10 @@
   --width-qty: 2.2ch; /* columna "3×" alineada */
   --width-column-min: 18rem; /* columna de barra en ≥ 900 px */
   --height-sheet: 88dvh; /* hoja inferior: deja ver que hay algo detrás */
+  --width-dialog: 480px; /* hoja de producto en ≥ 900 px */
+  --width-cart: 360px; /* panel fijo del carrito en ≥ 900 px */
+  --width-content: 760px; /* columna del menú en ≥ 900 px */
+  --rule-thick: 6px; /* raya gruesa de la tabla nutrimental */
 }
 
 /* Barra: azul noche de alto contraste. El rojo se reserva para "Atrasado". */

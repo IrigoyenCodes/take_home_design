@@ -1,0 +1,30 @@
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-14);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
+  background: var(--color-surface-2);
+  box-shadow: inset var(--space-1) 0 0 var(--color-ink);
+}
+
+.icon {
+  flex: none;
+  font-size: var(--size-icon);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.body p {
+  margin: 0;
+}
+
+.body strong {
+  font-weight: var(--weight-heavy);
+}
