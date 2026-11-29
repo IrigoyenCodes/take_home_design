@@ -1,0 +1,507 @@
+# PLAN.md — Grano
+
+Plan de implementación del take-home de Design Engineer. Se trabaja por fases (sección 13), una a la vez, marcando las casillas al terminar.
+
+---
+
+## 0. Decisiones base
+
+- **Pantallas clave:** cliente = **Menú + pedido** (ahí viven "lo de siempre" y "se agotó"); barra = **Cola** (ahí viven "qué va primero", deshacer y 86). Seguimiento del pedido: versión simple pero pulida.
+- **Stack:** Vite + React + TS · TanStack Query · Zustand · Radix Primitives · Motion · CSS Modules + tokens en CSS variables.
+- **Datos:** json-server 0.17.4 con `--delay 600`, polling y UI optimista para que nada espere los 600 ms.
+- **Identidad:** "grana cochinilla" + lenguaje de comanda.
+- **Tiempo objetivo:** ~12 h efectivas dentro de las 24. Se recorta alcance, nunca estados ni pulido.
+
+---
+
+## 1. Alcance por prioridad
+
+**P0 — requisitos y las 4 preguntas del brief (no se negocia)**
+- Rutas `/` (cliente), `/pedido/:id` (seguimiento), `/barra` (operación).
+- Menú por HTTP, agregar al pedido, `POST /orders`, seguimiento básico.
+- Cola en columnas con prioridad visible, avanzar estado, deshacer sin modal.
+- Marcar agotado en barra → se refleja en cliente, incluido lo que ya está en el carrito.
+- Carga y error en ambas pantallas; nada roto entre 375 y 1280 px.
+- README ≤ 15 líneas y AI.md.
+
+**P1 — diferenciadores**
+- "Lo de siempre" y pill de pedido activo.
+- ⌘Z / "Recuperar último" (pila de deshacer).
+- Tira "All day", badge "Nuevo", ticket con aviso "Tiene agotado".
+- Posición en cola y momento "Listo" en seguimiento.
+- Wake Lock en barra, modo `?falla`, banner offline con datos viejos visibles, contador en `document.title`.
+- Figma y video.
+
+**P2 — si sobra**
+- `SEED=rush` (hora pico), sonido de pedido nuevo, navegación con flechas entre tickets, densidad con container queries.
+
+**Fuera (va al README):** pago, login, tamaños/leches, historial, SSE/websockets, cancelación de pedidos.
+
+---
+
+## 2. Stack y por qué
+
+- **Node 24 LTS** en `.nvmrc`; `engines: ">=22.22"` (lo pide React Router 8; Vite 8 pide 20.19+ o 22.12+). Funciona con 22.22+, 24 y 26.
+- **Versiones verificadas en npm (29 nov 2026):** Vite 8.4 · React 19.3 · TypeScript **6.0.3** (TS 7 ya salió, pero typescript-eslint 8.74 solo soporta < 6.1) · TanStack Query 5.108 · Zustand 5.1 · Motion 14 · React Router 8.5 · `radix-ui` 1.8 · Vitest 5.1 · ESLint 10 · Prettier 3.10 · concurrently 10 · json-server **0.17.4 fijo** (lo pide el brief; la 1.0 sigue en beta).
+- **Vite 8** (estable desde marzo 2026).
+- **TanStack Query** para estado del servidor: polling, optimismo, rollback.
+- **Zustand + persist** para carrito y perfil: separa con claridad estado del servidor vs local.
+- **Radix:** Dialog (hojas), Toast, Switch, Tabs — estilizados por completo con nuestros tokens.
+- **Motion** para layout animations (ticket que cambia de columna).
+- **React Router** para las 3 rutas.
+- **CSS Modules + `tokens.css`:** legible en la llamada, tokens evidentes, cero kit con diseño propio.
+- **Fuentes con `@fontsource`:** corren offline tras `npm install`.
+- **Vitest** solo para lógica pura · TS estricto · ESLint + Prettier.
+
+---
+
+## 3. Estructura del repo
+
+```
+mock/db.seed.json      ← versionado
+mock/db.json           ← generado por el seed, en .gitignore
+scripts/seed.mjs
+src/
+  styles/   tokens.css · reset.css · global.css
+  lib/      api.ts · format.ts · useNow.ts · storage.ts
+  domain/   types.ts · status.ts · urgency.ts · cart.ts (+ *.test.ts)
+  queries/  menu.ts · orders.ts · undo.ts
+  ui/       Button · Stepper · Chip · Badge · Sheet · Toast · Switch · Skeleton
+            Money · Timer · LiveRegion · EmptyState · ErrorState · Wordmark
+  features/cliente/  MenuScreen · MenuRow · ProductSheet · CartBar · CartPanel
+                     LoDeSiempre · ActiveOrderPill · TrackingScreen · StatusSteps
+  features/barra/    QueueScreen · QueueColumn · OrderTicket · AllDayStrip
+                     AvailabilityPanel · LiveIndicator
+CLAUDE.md · README.md · AI.md · PLAN.md
+```
+
+---
+
+## 4. Mock y scripts
+
+**Trampa 1:** json-server escribe en `db.json` con cada PATCH/POST → ensucia el repo y deja datos viejos al evaluador.
+**Trampa 2:** los `createdAt` son del 24 de noviembre → los timers dirían "hace 5 días".
+**Solución:** seed que copia `db.seed.json` → `db.json` y reescribe las fechas relativas a "ahora". Cada `npm run dev` arranca limpio.
+
+```js
+// scripts/seed.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+const db = JSON.parse(readFileSync('mock/db.seed.json', 'utf8'));
+const latest = Math.max(...db.orders.map(o => Date.parse(o.createdAt)));
+const anchor = Date.now() - 60_000; // el pedido más reciente entró hace 1 min
+db.orders = db.orders.map(o => ({
+  ...o,
+  createdAt: new Date(anchor - (latest - Date.parse(o.createdAt))).toISOString(),
+}));
+writeFileSync('mock/db.json', JSON.stringify(db, null, 2));
+```
+
+```json
+"scripts": {
+  "dev": "node scripts/seed.mjs && concurrently -k -n mock,web \"npm:mock\" \"npm:web\"",
+  "mock": "json-server mock/db.json --port 3001 --delay 600",
+  "web": "vite",
+  "test": "vitest",
+  "typecheck": "tsc -b --noEmit",
+  "lint": "eslint ."
+}
+```
+
+```ts
+// vite.config.ts (fragmento)
+server: {
+  proxy: {
+    '/api': {
+      target: 'http://localhost:3001',
+      changeOrigin: true,
+      rewrite: (p) => p.replace(/^\/api/, ''),
+    },
+  },
+},
+```
+
+- `json-server` **exacto `0.17.4`** como devDependency (no `npx`), para que `npm install` lo deje listo.
+- El proxy evita configurar base URLs y permite `npm run web -- --host` en el teléfono real (que no puede llegar a `localhost:3001`).
+- `.gitignore`: `node_modules`, `dist`, `mock/db.json`.
+
+**Datos del seed** — conservar los 3 pedidos originales y agregar:
+- ~6 productos: Café de olla, Latte de cajeta, Americano, Pan de elote, Agua mineral, Galleta de avena.
+- ~6 pedidos: uno de 14 min (para "atrasado"), uno con 4 líneas, nota de alergia ("SIN lactosa, alérgica"), nombre de 2 letras ("Bo"), nombre con ñ y acentos, uno "listo" que lleva 5 min esperando.
+
+---
+
+## 5. Modelo de datos
+
+```ts
+type Category = 'café' | 'té' | 'panadería';
+interface MenuItem { id: number; name: string; price: number; category: Category; soldOut: boolean }
+
+type OrderStatus = 'recibido' | 'preparando' | 'listo' | 'entregado'; // "entregado" = supuesto nuestro
+interface OrderItem { menuId: number; qty: number; notes: string }
+interface Order {
+  id: number; customer: string; items: OrderItem[]; status: OrderStatus;
+  createdAt: string; statusChangedAt?: string;
+}
+```
+
+- `domain/status.ts`: `FLOW`, `next()`, `prev()` y etiquetas de acción (`recibido → "Empezar"`, `preparando → "Marcar listo"`, `listo → "Entregar"`). **Todo el flujo de estados vive aquí** (en la llamada te pueden pedir "agrega un estado").
+- `domain/urgency.ts`: `URGENCY = { tardeMin: 5, atrasadoMin: 10 }` + `urgencyOf(ageMin)`. Un solo lugar para cambiar umbrales.
+- **Modelos derivados (nunca se guardan):**
+  - `OrderView`: líneas con nombre/precio cruzados del menú, total, antigüedad, urgencia, `hasSoldOut`.
+  - `CartLine`: línea del carrito con `unavailable`.
+- El cruce `items[].menuId → menú` se hace en el cliente con un `Map` del menú.
+- json-server asigna el siguiente id numérico al crear (104, 105…).
+
+```ts
+// domain/urgency.ts
+export const URGENCY = { tardeMin: 5, atrasadoMin: 10 } as const;
+export type Urgency = 'normal' | 'tarde' | 'atrasado';
+export const urgencyOf = (ageMin: number): Urgency =>
+  ageMin >= URGENCY.atrasadoMin ? 'atrasado' : ageMin >= URGENCY.tardeMin ? 'tarde' : 'normal';
+```
+
+```ts
+// domain/cart.ts (idea)
+const lines = cart.items.map((i) => {
+  const item = menuById.get(i.menuId);
+  return { ...i, item, unavailable: !item || item.soldOut };
+});
+const canSubmit = lines.length > 0 && lines.every((l) => !l.unavailable);
+```
+
+---
+
+## 6. Capa de datos
+
+**Polling**
+- Barra `['orders']`: cada 3 s.
+- Seguimiento `['orders', id]`: cada 2.5 s; se detiene en `entregado`.
+- Menú: cada 10 s + al volver el foco a la pestaña.
+- `refetchInterval` como función que devuelve `false` mientras haya mutaciones en vuelo.
+
+**Mutaciones optimistas**
+- Rollback **solo del pedido afectado**, no de toda la lista (restaurar la lista entera deshace también cambios de otros pedidos).
+- Truco de TkDodo: saltarse la invalidación en `onSettled` si quedan otras mutaciones en vuelo.
+
+```ts
+useMutation({
+  mutationKey: ['orders', 'status'],
+  mutationFn: ({ id, status }: { id: number; status: OrderStatus }) =>
+    api.patch(`/orders/${id}`, { status, statusChangedAt: new Date().toISOString() }),
+  onMutate: async ({ id, status }) => {
+    await qc.cancelQueries({ queryKey: ['orders'] });
+    const from = qc.getQueryData<Order[]>(['orders'])?.find((o) => o.id === id)?.status;
+    setOrderStatus(qc, id, status);
+    return { id, from };
+  },
+  onError: (_e, _v, ctx) => ctx?.from && setOrderStatus(qc, ctx.id, ctx.from),
+  onSettled: () => {
+    if (qc.isMutating({ mutationKey: ['orders', 'status'] }) === 1)
+      qc.invalidateQueries({ queryKey: ['orders'] });
+  },
+});
+```
+
+**Deshacer (`queries/undo.ts`)**
+- Pila de hasta 5 acciones `{ kind: 'status' | 'soldOut', id, from, to }`.
+- Deshacer = otro PATCH con `from`. Commit inmediato (no diferido) — documentar el trade-off en README.
+- La misma pila alimenta: toast con "Deshacer", ⌘Z / Ctrl+Z y el botón "Recuperar último" (repetible, en orden inverso).
+
+**Crear pedido**
+- Sin optimismo (necesita el id del servidor). Botón "Pidiendo…", bloqueado contra doble toque.
+- Antes del POST: `qc.fetchQuery({ ...menuQuery, staleTime: 0 })` y reconciliar el carrito. Si algo se agotó, abortar y marcar la línea.
+- Error: mensaje inline + "Reintentar"; el carrito no se pierde.
+
+**Infraestructura**
+- `lib/api.ts`: `ApiError` con status. Con `?falla` en la URL (solo dev) lanza 503 para mostrar errores en el video y en la revisión.
+- `lib/useNow.ts`: **un solo** intervalo de 1 s compartido vía `useSyncExternalStore` para todos los timers (no uno por ticket).
+
+```ts
+// lib/useNow.ts (idea)
+const listeners = new Set<() => void>();
+let now = Date.now();
+let timer: number | undefined;
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  timer ??= window.setInterval(() => { now = Date.now(); listeners.forEach((l) => l()); }, 1000);
+  return () => { listeners.delete(cb); if (!listeners.size) { clearInterval(timer); timer = undefined; } };
+}
+export const useNow = () => useSyncExternalStore(subscribe, () => now);
+```
+
+---
+
+## 7. Sistema de diseño (tokens)
+
+**Color — cliente (claro)**
+- Fondo crema `#FBF5EC` · superficies `#FFFFFF` / `#F3EADF` · texto café tostado `#2A1A12`.
+- **Grana** `#A3142B` como único acento (≈7.8:1 con texto blanco, ≈7:1 sobre crema — verificar con un checker).
+
+**Color — barra (`[data-theme="barra"]`)**
+- Oscuro de alto contraste: fondo `#17110D` · superficie `#231A14` · texto `#F6EEE4`.
+- **Choque semántico a resolver:** grana es rojo y "atrasado" también. En barra la marca casi desaparece (solo wordmark y foco); botones neutros (crema sobre oscuro); el rojo se reserva para "atrasado", siempre con ícono + texto. Ámbar = "va tarde", verde = "listo".
+
+**Tipografía**
+- Fraunces (wordmark, títulos, nombre del cliente).
+- Hanken Grotesk o Instrument Sans (UI).
+- JetBrains Mono o IBM Plex Mono con `font-variant-numeric: tabular-nums` (#, timers, precios).
+- Escala: 12 / 14 / 16 / 20 / 24 / 32 / 40 / 56. Inputs ≥ 16 px (evita zoom en iOS).
+
+**Espacio y forma**
+- Espaciado base 4: 4, 8, 12, 16, 24, 32, 48, 64.
+- Radios 8 / 12 / 20. Ticket con borde perforado (`mask` + `radial-gradient`).
+- Targets: mínimo 44 px; botones de barra 56 px.
+
+**Movimiento**
+- `--dur-fast: 120ms` (press) · `--dur-base: 200ms` (cambio de estado) · `--dur-slow: 320ms` (hojas, celebración).
+- `--ease-out: cubic-bezier(.22, 1, .36, 1)`.
+
+**Formato de dinero:** `Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 })` → "$62".
+
+---
+
+## 8. Barra — especificación
+
+**≥ 900 px (laptop / tablet horizontal)**
+- **Header:** `grano · barra` · "● En vivo · hace 2 s" · "Disponibilidad · 2 agotados" · "↶ Recuperar último (⌘Z)" · ícono de pantalla activa (Wake Lock).
+- **Tira All day:** `3× Croissant · 2× Flat white · 1× Cold brew` (suma recibido + preparando).
+- **3 columnas** (Recibido · Preparando · Listo) con contador, ordenadas por antigüedad; "Listo" ordenada por `statusChangedAt`.
+
+**Anatomía del ticket (de arriba abajo)**
+1. `#102` en mono 40 px · timer `06:12` a la derecha · chip de urgencia (ícono + "Va tarde" / "Atrasado").
+2. Nombre en 24 px — **se parte en 2 líneas, nunca se trunca** (es como llaman al cliente).
+3. Líneas con cantidad grande (`3×`, en acento si es > 1).
+4. Notas en bloque tipo post-it con ícono, 16 px bold.
+5. Badges: "Nuevo" (10 s) · "Tiene agotado" (si un producto se agotó después).
+6. Botón ancho 56 px: "Empezar →" · menú `⋯` con "Regresar a Recibido".
+- Urgencia = borde izquierdo (más grueso si atrasado) + ícono + texto. Nunca solo color.
+- En "Listo": "Lleva 4 min esperando" (detecta al cliente que no viene).
+
+**Disponibilidad (86)**
+- Panel lateral con productos por categoría y un Switch por fila; toast "Concha agotada · Deshacer".
+- **Las filas no se reordenan al cambiar** (un objetivo que se mueve provoca toques equivocados).
+
+**< 900 px (tablet vertical / 375)**
+- Tabs fijas: "Recibido 2 · Preparando 1 · Listo 1", una columna.
+- Disponibilidad pasa a hoja inferior. Ticket con la misma anatomía.
+
+**Estados**
+- Carga: skeleton de 3 columnas.
+- Vacío por columna con personalidad ("Nada en cola. Buen momento para purgar la vaporera").
+- Error inicial: pantalla con "Reintentar".
+- Falla de polling con datos en pantalla: banner "Sin conexión · reintentando · datos de hace 30 s"; la cola sigue usable.
+
+**Detalles**
+- `document.title` = `(2) Barra · Grano` (pedidos recibidos).
+- Ticket nuevo entra con slide + un solo pulso.
+- Wake Lock con indicador visible y forma de apagarlo.
+
+---
+
+## 9. Cliente — especificación
+
+**375 px**
+- **Arriba:** wordmark + pill "Tu pedido #104 · Preparando →" si hay uno activo (localStorage).
+- **Lo de siempre:** resumen + total + **"Repetir"**.
+  - Repetir (1 toque) → hoja de revisión → "Pedir · $124" (2 toques).
+  - Si algo de ese pedido está agotado, la tarjeta lo dice antes de tocarla.
+  - Primera visita: estado vacío que enseña la función ("Cuando pidas, aquí queda tu de siempre").
+- **Chips de categoría** fijos, con scroll a sección.
+- **Filas del menú:** nombre (máx. 2 líneas) · precio en mono · botón "+" de 44 px que **agrega sin abrir nada** (1 toque, con bump en el carrito).
+  - Tocar la fila abre la hoja de producto: stepper de cantidad, nota (máx. 120 con contador), "Agregar · $124".
+- **Agotado:** fila atenuada con "Se acabó", "+" deshabilitado, sigue visible. Si se agota mientras miras, **no se reordena en vivo**.
+- **Barra de carrito** fija abajo (con `env(safe-area-inset-bottom)`): "2 · $110 · Ver pedido" → hoja con líneas, steppers, quitar, nombre (`autocomplete="given-name"`, recordado) y "Pedir".
+
+**1280 px**
+- Grid del menú por secciones a la izquierda + panel de carrito fijo de 360 px a la derecha (siempre visible).
+- Hoja de producto → diálogo centrado.
+
+**Se agota algo que ya está en el carrito**
+- Detectar el cambio comparando el menú anterior vs el nuevo.
+- Anunciar en `role="status"`: "Se acabó la Concha de vainilla".
+- La línea queda marcada con "Quitar" y "Cambiar por…" (disponible, misma categoría, precio más cercano).
+- "Pedir" bloqueado con el motivo visible.
+
+**Seguimiento `/pedido/:id`**
+- `#104` gigante + nombre + 3 pasos (Recibido → Preparando → Listo).
+- "Hay 2 pedidos antes del tuyo" (calculado con `GET /orders`; solo estados reales).
+- **Listo:** fondo completo grana, "¡Listo, Mariana! Pasa a barra y di #104", cambia `document.title`, `navigator.vibrate` donde exista.
+- **Entregado:** "Que lo disfrutes" + "Pedir otra vez".
+- Falla de refresco: mantener último estado conocido + "reintentando". Id inexistente: "No encontramos ese pedido".
+
+---
+
+## 10. Animación
+
+- **Barra:** ticket se desliza a la siguiente columna con `layoutId` (~200 ms); press a 0.97 en 120 ms; entrada sutil de pedidos nuevos. Nada largo: se usa cientos de veces al día.
+- **Cliente:** hojas con `--ease-out` (~320 ms); bump del contador del carrito; el momento "Listo" sí celebra.
+- `prefers-reduced-motion`: todo pasa a fundido de opacidad.
+
+---
+
+## 11. Accesibilidad
+
+- `lang="es-MX"`, landmarks y jerarquía de encabezados.
+- Botones reales con focus ring (token).
+- **Una sola** live region `role="status"` montada desde el inicio (carrito, agotados, cambios de estado); errores en `role="alert"`.
+- Timers **no** se anuncian (`<time datetime>`, sin live region).
+- Hojas con Radix Dialog: foco atrapado, Esc cierra, foco regresa al disparador.
+- Urgencia nunca solo por color.
+- Targets ≥ 44 px · contraste AA verificado · zoom 200 % sin romper.
+- Barra operable 100 % con teclado; toast alcanzable y además "Recuperar último" por si el toast ya se fue.
+
+---
+
+## 12. Textos clave
+
+- **Estados (cliente):** "Recibimos tu pedido" · "Lo estamos preparando" · "¡Listo! Pasa a barra" · "Que lo disfrutes".
+- **Acciones (barra):** "Empezar" · "Marcar listo" · "Entregar" · "Regresar a {estado}".
+- **Agotado:** "Se acabó" · "Se nos acabó la concha. ¿La cambiamos por un pan de elote?"
+- **Deshacer:** "#102 pasó a Preparando · Deshacer" · "Concha agotada · Deshacer".
+- **Errores:** "No pudimos cargar el menú. Revisa tu conexión" · "Reintentar" · "Tu pedido no se envió. Tu carrito sigue aquí".
+- **Vacíos:** "Nada en cola. Buen momento para purgar la vaporera" · "Cuando pidas, aquí queda tu de siempre".
+
+---
+
+## 13. Fases y cronograma (ejemplo arrancando a las 9:00)
+
+### F0 · Setup (9:00–9:45)
+- [ ] `npm create vite@latest` (react-ts), dependencias, `.nvmrc`, `engines`
+- [ ] `mock/db.seed.json` con datos extra, `scripts/seed.mjs`, scripts de `package.json`, proxy
+- [ ] ESLint + Prettier + TS estricto (`noUncheckedIndexedAccess`)
+- [ ] `tokens.css` base, reset, rutas vacías (`/`, `/pedido/:id`, `/barra`)
+- [ ] CLAUDE.md en el repo
+- [ ] **Probar de inmediato en un clon limpio**
+- ✔ Checkpoint: `npm i && npm run dev` levanta todo; `/api/menu` responde en ~600 ms.
+
+### F1 · Diseño (9:45–11:45)
+- [ ] 20 min moodboard (Blank Street, Blue Bottle, KDS de Toast/Square)
+- [ ] 30 min tokens: paleta con contraste verificado + par tipográfico
+- [ ] 70 min Figma: ticket + cola 1280 · menú + carrito 375 · hoja de estados (carga/vacío/error/agotado/deshacer)
+- ✔ Checkpoint: valores finales en `tokens.css`; link de Figma.
+
+### F2 · Datos (11:45–13:00)
+- [ ] `types.ts`, `api.ts` (+ `?falla`), `useNow`
+- [ ] Queries y mutaciones (estado, agotado, crear pedido) con rollback por ítem
+- [ ] Pila de deshacer, store del carrito y perfil (persist)
+- [ ] `status.ts`, `urgency.ts`, `cart.ts` + tests en Vitest
+- ✔ Checkpoint: tests verdes; el polling se ve en devtools.
+
+### F3 · Barra (14:00–16:45)
+- [ ] Layout + columnas + ticket (60 min)
+- [ ] Timer, urgencia, badge "Nuevo" (20 min)
+- [ ] Avanzar / regresar + toast de deshacer + ⌘Z + "Recuperar último" (35 min)
+- [ ] Panel de disponibilidad (25 min)
+- [ ] Estados: carga, vacío, error, offline (20 min)
+- [ ] Tabs para < 900 px (25 min)
+- ✔ Checkpoint: avanzar y deshacer sin modal; marcar la concha agotada.
+
+### F4 · Cliente (16:45–19:45)
+- [ ] Menú + "+" rápido + hoja de producto (60 min)
+- [ ] Carrito: barra + hoja (375) y panel fijo (1280) (40 min)
+- [ ] Agotado en vivo + validación antes del POST (30 min)
+- [ ] Envío del pedido y sus estados (20 min)
+- [ ] Lo de siempre + pill de pedido activo (20 min)
+- [ ] Seguimiento + momento "Listo" (30 min)
+- ✔ Checkpoint: flujo completo con dos ventanas lado a lado (cliente en emulación móvil + barra).
+
+### F5 · Pulido (20:30–22:00)
+- [ ] Pase de animación (duraciones, reduced motion)
+- [ ] Pase de accesibilidad (teclado, VoiceOver, axe)
+- [ ] Matriz responsive (sección 14) y pase de textos
+- [ ] **Dogfooding en el teléfono real** (`npm run web -- --host`): 5 tareas reales con una mano; anotar y corregir fricciones
+- ✔ Checkpoint: lista de fixes aplicados (material para README y llamada).
+
+### F6 · Entrega (día siguiente, 8:00–9:15)
+- [ ] README (≤ 15 líneas) y AI.md
+- [ ] Capturas + link de Figma
+- [ ] Video de 2 min (opcional)
+- [ ] Clon limpio con Node 24 → `npm install` → `npm run dev` siguiendo el README al pie de la letra
+- [ ] Push + tag `v1.0`
+
+**Commits:** pequeños y por feature (`feat(barra): deshacer con ⌘Z`). El historial también cuenta el proceso.
+
+**Si vas tarde:**
+- A las 16:45 sin barra terminada → cortar menú "Regresar", All day y Wake Lock.
+- A las 19:45 sin cliente terminado → cortar posición en cola, celebración y `?falla` (para demostrar errores, apagar el mock).
+- **Nunca cortar:** estados, deshacer, agotado en vivo, 375/1280 sin romper, README, AI.md.
+
+---
+
+## 14. QA
+
+**Anchos:** 320 · 375 · 390 · 768 · 1024 · 1280 · 1440.
+**Navegadores:** Chrome, Firefox, Safari en iPhone real.
+
+**Escenarios:**
+1. Primera visita (sin nada guardado).
+2. Pedir 2 productos con nota larga.
+3. Barra agota algo que está en el carrito → aviso, "Pedir" bloqueado, "Cambiar por…".
+4. Repetir lo de siempre en 2 toques.
+5. Avanzar un pedido por error y deshacer (toast y ⌘Z).
+6. Mock apagado / `?falla` → errores y reintento.
+7. Red lenta (DevTools Slow 4G) + 600 ms del mock.
+8. Nombre de 35 caracteres y nota rara.
+9. 15 pedidos en cola (densidad).
+10. Solo teclado · lector de pantalla · movimiento reducido · zoom 200 %.
+
+---
+
+## 15. Entregables
+
+### README (borrador, ≤ 15 líneas)
+
+```
+# Grano: pide desde el celular, recoge en barra
+Node 24 LTS (mín. 22.22) · npm install · npm run dev
+Cliente: localhost:5173 · Barra: localhost:5173/barra · mock en :3001 (600 ms)
+Errores a propósito: agrega ?falla a la URL. Cada `npm run dev` reinicia los datos.
+Idea: Grano. Pantallas: Menú+pedido y Cola, porque ahí viven las 4 preguntas.
+Supuestos: sin pago ni login; nombre guardado en el dispositivo; agregué "entregado";
+  atraso a los 5/10 min; deshacer reenvía el estado anterior (sin commit diferido).
+Tiempo: __ h. Con más tiempo: SSE, tamaños/leches, push, e2e, conflictos multi-barra.
+```
+
+### AI.md (estructura)
+1. **Herramientas** (Claude Code, etc.).
+2. **Cómo dirigí a los agentes:** CLAUDE.md con reglas, este plan por fases, revisión de cada diff antes de commit.
+3. **2–3 prompts clave** (reales). Candidatos:
+   - La mutación de estado con rollback por pedido y skip de invalidación concurrente.
+   - El pase de accesibilidad de `OrderTicket` sin tocar estilos.
+   - El seed de hora pico con datos raros y realistas.
+4. **Qué corregí o reescribí a mano.** Llevar un log mientras se trabaja (`notes/ai-log.md`, fuera del repo o en .gitignore) para no reconstruirlo de memoria.
+
+### Video (2 min, opcional)
+- 0:00 Idea e identidad.
+- 0:20 Cliente: lo de siempre y agotado en vivo (barra y cliente lado a lado).
+- 1:00 Barra: el vistazo, avanzar y deshacer.
+- 1:30 Cambio de layout 375 ↔ 1280.
+- 1:45 Qué se sacrificó y por qué.
+
+---
+
+## 16. Preparación para la llamada
+
+**Practicar 3 cambios en vivo:**
+- Cambiar umbrales de urgencia (`domain/urgency.ts`).
+- Agregar un estado "cancelado" (`domain/status.ts` + estilos del ticket).
+- Cambiar el color de acento (un token).
+
+**Tener respuesta para:**
+- ¿Por qué polling y no websockets? json-server no los tiene; SSE sería el siguiente paso.
+- ¿Qué pasa si dos baristas mueven el mismo pedido? Gana la última escritura; con más tiempo, versiones/ETag.
+- ¿Por qué commit inmediato y no diferido al deshacer?
+- ¿Cómo probaste la accesibilidad?
+- ¿Por qué estas dos pantallas y qué dejaste fuera?
+
+---
+
+## 17. Riesgos y mitigación
+
+- **json-server reescribe los datos** → seed + `.gitignore`.
+- **Versión de Node** → `.nvmrc` + `engines` + README.
+- **Fuentes sin red** → `@fontsource`.
+- **Polling vs optimismo** → `cancelQueries` + guarda de `isMutating` + rollback por ítem.
+- **iOS** → `100dvh`, safe areas, inputs ≥ 16 px, teclado sobre la hoja → probar en teléfono real.
+- **Puertos ocupados** (5173 / 3001) → documentar cómo cambiarlos.
+- **Perfeccionismo en Figma o animación** → respetar los bloques de tiempo.

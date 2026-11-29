@@ -1,0 +1,6 @@
+node_modules
+dist
+mock/db.json
+notes/
+.DS_Store
+*.local
