@@ -13,3 +13,12 @@ writeFileSync(dbUrl, `${JSON.stringify(db, null, 2)}\n`);
 console.log(
   `Seed listo: ${db.menu.length} productos, ${db.orders.length} pedidos, ${db.locations.length} sucursales.`,
 );
+console.log(
+  [
+    '',
+    'Grano se queda corriendo en esta terminal (Ctrl + C para detenerlo). Abre:',
+    '  Cliente → http://localhost:5173',
+    '  Barra   → http://localhost:5173/barra',
+    '',
+  ].join('\n'),
+);

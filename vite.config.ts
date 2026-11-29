@@ -10,6 +10,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    // Opens the browser on `npm run dev` (the terminal stays busy while the servers run,
+    // which can look like nothing happened). Off in CI.
+    open: process.env.CI ? false : '/',
     proxy: {
       '/api': {
         target: MOCK_URL,
