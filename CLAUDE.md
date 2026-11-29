@@ -36,7 +36,7 @@ Prohibido: MUI, shadcn sin personalizar, Tailwind, cualquier kit con diseño pro
 - `src/domain/`: lógica pura y testeable (tipos, flujo de estados, urgencia, reconciliación del carrito). Sin React.
 - `src/queries/`: hooks de TanStack Query, query keys, mutaciones y la pila de deshacer. Las transformaciones optimistas puras viven en `queries/cache.ts`.
 - `src/stores/`: estado local con Zustand + persist (carrito y perfil con favoritos). Sin lógica de negocio: delegan en `domain/`.
-- `src/ui/`: componentes del sistema de diseño, sin lógica de negocio.
+- `src/ui/`: componentes del sistema de diseño, sin lógica de negocio. `announce()` habla por el `LiveRegion` global; `toast()` confirma acciones (uno a la vez, con "Deshacer"); `Sheet` es hoja inferior < 900 px y panel lateral arriba.
 - `src/features/cliente/` y `src/features/barra/`: pantallas y componentes de cada vista.
 
 Reglas de dominio:

@@ -1,0 +1,7 @@
+.timer {
+  font-family: var(--font-mono);
+  font-size: var(--text-20);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}

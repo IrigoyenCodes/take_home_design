@@ -1,0 +1,93 @@
+.viewport {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-toast);
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4);
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--width-toast);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Inverted surface: reads as "system message" on both the crema and the barra themes. */
+.toast {
+  --focus-color: var(--color-bg);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-barra);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-bg);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-toast);
+  pointer-events: auto;
+}
+
+.toast[data-tone='error'] {
+  box-shadow:
+    inset var(--band-urgency) 0 0 var(--color-overdue),
+    var(--shadow-toast);
+  padding-left: calc(var(--space-4) + var(--band-urgency));
+}
+
+.icon {
+  flex: none;
+  font-size: var(--size-icon);
+}
+
+.message {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-16);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+
+.action,
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  background: transparent;
+  font-size: var(--text-16);
+  font-weight: var(--weight-heavy);
+}
+
+.action {
+  padding: 0 var(--space-3);
+  box-shadow: inset 0 0 0 var(--border-strong) currentColor;
+}
+
+.action svg,
+.close svg {
+  font-size: var(--size-icon);
+}
+
+.close {
+  opacity: 0.75;
+}
+
+.close:hover {
+  opacity: 1;
+}

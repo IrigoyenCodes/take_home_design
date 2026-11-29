@@ -87,6 +87,27 @@
   /* Sombras */
   --shadow-raised: 0 1px 2px rgb(26 31 51 / 12%);
   --shadow-sheet: 0 -8px 32px rgb(26 31 51 / 16%);
+  --shadow-toast: 0 8px 24px rgb(0 0 0 / 28%);
+
+  /* Capas */
+  --z-header: 10;
+  --z-overlay: 40;
+  --z-toast: 50;
+
+  /* Medidas de componentes */
+  --band-urgency: 8px; /* franja de urgencia arriba del ticket */
+  --width-panel: 420px; /* hoja lateral de disponibilidad */
+  --width-toast: 420px;
+  --size-icon: 20px;
+  --size-switch-w: 52px;
+  --size-switch-h: 32px;
+  --size-switch-thumb: 26px;
+  --border-strong: 2px;
+  --width-prose: 32rem; /* mensajes de vacío y error */
+  --width-menu: 14rem; /* menú ⋯ del ticket */
+  --width-qty: 2.2ch; /* columna "3×" alineada */
+  --width-column-min: 18rem; /* columna de barra en ≥ 900 px */
+  --height-sheet: 88dvh; /* hoja inferior: deja ver que hay algo detrás */
 }
 
 /* Barra: azul noche de alto contraste. El rojo se reserva para "Atrasado". */

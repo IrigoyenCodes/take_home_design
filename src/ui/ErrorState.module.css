@@ -1,0 +1,27 @@
+.error {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: var(--width-prose);
+  margin: var(--space-8) auto;
+  padding: var(--space-5);
+  text-align: center;
+}
+
+.icon {
+  font-size: var(--text-40);
+  color: var(--color-ink-muted);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-24);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-snug);
+}
+
+.detail {
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink-muted);
+}

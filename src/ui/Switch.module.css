@@ -1,0 +1,62 @@
+.root {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-w);
+  height: var(--size-switch-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-line-strong);
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+/* Invisible 44 px hit area around the 32 px track. */
+.root::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--size-switch-h) - var(--target-min)) / 2) 0;
+}
+
+.root[data-state='checked'] {
+  background: var(--color-accent);
+}
+
+.thumb {
+  display: block;
+  width: var(--size-switch-thumb);
+  height: var(--size-switch-thumb);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  transform: translateX(calc((var(--size-switch-h) - var(--size-switch-thumb)) / 2));
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+[data-theme='barra'] .thumb {
+  background: var(--color-ink);
+}
+
+[data-theme='barra'] .root[data-state='checked'] .thumb {
+  background: var(--color-on-accent);
+}
+
+.thumb[data-state='checked'] {
+  transform: translateX(
+    calc(
+      var(--size-switch-w) - var(--size-switch-thumb) -
+        (var(--size-switch-h) - var(--size-switch-thumb)) / 2
+    )
+  );
+}
+
+.root:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .thumb {
+    transition-duration: 0s;
+  }
+}
