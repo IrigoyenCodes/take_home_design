@@ -36,6 +36,7 @@ Plan de implementación del take-home de Design Engineer. Se trabaja por fases (
 - Posición en cola y momento "Listo" en seguimiento.
 - Wake Lock en barra, modo `?falla`, banner offline con datos viejos visibles, contador en `document.title`.
 - Sucursales: "¿Dónde recoges?" con mapa y lista, menú y agotado por sucursal, `/barra?sucursal=roma`, aviso al cambiar de sucursal con carrito.
+- Cuestionario post-gym (boceto 3): qué entrenaste → cuánta proteína (shaker) y cafeína → sucursal → "Para ti". Opcional y saltable.
 - Figma y video.
 
 **P2 — si sobra**
@@ -70,7 +71,7 @@ scripts/seed.mjs
 src/
   styles/   tokens.css · reset.css · global.css
   lib/      api.ts · format.ts · useNow.ts · storage.ts
-  domain/   types.ts · status.ts · urgency.ts · cart.ts · nutrition.ts · locations.ts (+ *.test.ts)
+  domain/   types.ts · status.ts · urgency.ts · cart.ts · nutrition.ts · locations.ts · recommend.ts (+ *.test.ts)
   queries/  menu.ts · orders.ts · locations.ts · undo.ts
   ui/       Button · Stepper · Chip · Badge · Sheet · Toast · Switch · Skeleton
             Money · Timer · LiveRegion · EmptyState · ErrorState · Wordmark
@@ -355,6 +356,14 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 - Hoja de producto: tabla nutrimental (rayas gruesas, sin colores) y switch "Agregar scoop de proteína · +20 g · +$20". Al prenderlo los números cambian en `--dur-base` y se anuncia "Ahora 26 g de proteína".
 - Barra de carrito: "51 g proteína · Ver pedido · $205". Hoja del pedido: "Tu pedido suma 51 g de proteína · 530 kcal · 18 g azúcar" antes del nombre y de "Pedir".
 - Las sumas viven en `domain/nutrition.ts` (con tests). Leyenda fija: "Valores aproximados por porción".
+
+**Cuestionario post-gym (boceto 3 del lienzo)**
+- Primera visita: 3 pantallas con título gigante en mayúsculas, progreso "1 de 3" y "Saltar" siempre visible.
+  1. "¿Qué entrenaste hoy?": Pierna · Pecho y espalda · Cardio · Voy a entrenar · Día de descanso (íconos de línea propios, sin emojis).
+  2. "¿Cuánta proteína buscas?": shaker que se llena + `input type="range"` de 0 a 40 g (paso 5) y "¿Con cafeína?" Sí · No · Me da igual.
+  3. "¿Dónde recoges?": la lista de sucursales (reemplaza la pantalla suelta de sucursal en la primera visita) → "Ver menú para ti".
+- Resultado: chip "Hoy: pierna · 20 g o más · con cafeína · Cambiar", "Lo de siempre" sigue arriba (2 toques) y "Para ti" muestra 3 sugerencias; abajo, todo el menú.
+- Respuestas solo en el dispositivo (Zustand persist). `domain/recommend.ts` filtra por gramos y cafeína y ordena por proteína y luego por menos azúcar. No damos consejos de nutrición: el número lo elige el cliente.
 
 **Sucursales (boceto 1 del lienzo)**
 - Primera visita: "¿Dónde recoges?" con mapa + lista de radios (distancia, horario, qué cambia en su menú). Después se recuerda.
