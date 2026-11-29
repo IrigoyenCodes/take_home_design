@@ -1,0 +1,15 @@
+// Copies mock/db.seed.json → mock/db.json with order times relative to now.
+// Runs before every `npm run dev`, so each session starts from clean, versioned data.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { shiftOrdersToNow } from './seed-lib.mjs';
+
+const seedUrl = new URL('../mock/db.seed.json', import.meta.url);
+const dbUrl = new URL('../mock/db.json', import.meta.url);
+
+const seed = JSON.parse(readFileSync(seedUrl, 'utf8'));
+const db = shiftOrdersToNow(seed);
+writeFileSync(dbUrl, `${JSON.stringify(db, null, 2)}\n`);
+
+console.log(
+  `Seed listo: ${db.menu.length} productos, ${db.orders.length} pedidos, ${db.locations.length} sucursales.`,
+);

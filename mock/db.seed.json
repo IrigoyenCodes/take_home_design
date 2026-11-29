@@ -1,37 +1,123 @@
 {
+  "locations": [
+    { "id": "roma", "name": "Roma Norte", "address": "Álvaro Obregón 120, Roma Nte.", "closes": "21:00", "lat": 19.4185, "lng": -99.1623 },
+    { "id": "coyoacan", "name": "Coyoacán", "address": "Francisco Sosa 45, Coyoacán", "closes": "20:00", "lat": 19.3474, "lng": -99.1683 },
+    { "id": "polanco", "name": "Polanco Express", "address": "Av. Presidente Masaryk 300, Polanco", "closes": "19:00", "lat": 19.4322, "lng": -99.1979 }
+  ],
+  "extras": [
+    { "id": "scoop", "name": "Scoop de proteína", "price": 20, "nutrition": { "kcal": 90, "protein": 20, "sugar": 1, "carbs": 2, "fat": 1 } }
+  ],
   "menu": [
-    { "id": 1, "name": "Flat white", "price": 62, "category": "café", "soldOut": false },
-    { "id": 2, "name": "Chai latte con leche de avena", "price": 74, "category": "té", "soldOut": true },
-    { "id": 3, "name": "Espresso doble", "price": 45, "category": "café", "soldOut": false },
-    { "id": 4, "name": "Cold brew de origen Chiapas con espuma de vainilla", "price": 85, "category": "café", "soldOut": false },
-    { "id": 5, "name": "Matcha latte", "price": 78, "category": "té", "soldOut": false },
-    { "id": 6, "name": "Croissant de mantequilla", "price": 48, "category": "panadería", "soldOut": false },
-    { "id": 7, "name": "Concha de vainilla", "price": 32, "category": "panadería", "soldOut": true }
+    { "id": 1, "name": "Flat white", "price": 62, "category": "café", "caffeine": true, "acceptsScoop": true, "nutrition": { "kcal": 110, "protein": 6, "sugar": 8, "carbs": 9, "fat": 6 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 2, "name": "Chai latte con leche de avena", "price": 74, "category": "té", "caffeine": true, "acceptsScoop": true, "nutrition": { "kcal": 230, "protein": 3, "sugar": 32, "carbs": 40, "fat": 6 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 3, "name": "Espresso doble", "price": 45, "category": "café", "caffeine": true, "acceptsScoop": false, "nutrition": { "kcal": 5, "protein": 0, "sugar": 0, "carbs": 1, "fat": 0 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 4, "name": "Cold brew de origen Chiapas con espuma de vainilla", "price": 85, "category": "café", "caffeine": true, "acceptsScoop": true, "nutrition": { "kcal": 120, "protein": 1, "sugar": 18, "carbs": 20, "fat": 4 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 5, "name": "Matcha latte", "price": 78, "category": "té", "caffeine": true, "acceptsScoop": true, "nutrition": { "kcal": 190, "protein": 8, "sugar": 22, "carbs": 26, "fat": 6 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 6, "name": "Croissant de mantequilla", "price": 48, "category": "panadería", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 270, "protein": 5, "sugar": 6, "carbs": 30, "fat": 14 }, "locations": ["roma", "coyoacan"], "soldOutAt": [] },
+    { "id": 7, "name": "Concha de vainilla", "price": 32, "category": "panadería", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 330, "protein": 6, "sugar": 22, "carbs": 52, "fat": 10 }, "locations": ["roma", "coyoacan"], "soldOutAt": ["roma", "coyoacan"] },
+    { "id": 8, "name": "Americano", "price": 48, "category": "café", "caffeine": true, "acceptsScoop": true, "nutrition": { "kcal": 10, "protein": 1, "sugar": 0, "carbs": 2, "fat": 0 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 9, "name": "Latte de cajeta", "price": 72, "category": "café", "caffeine": true, "acceptsScoop": true, "nutrition": { "kcal": 230, "protein": 7, "sugar": 28, "carbs": 32, "fat": 8 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 10, "name": "Café de olla", "price": 45, "category": "café", "caffeine": true, "acceptsScoop": false, "nutrition": { "kcal": 90, "protein": 0, "sugar": 20, "carbs": 22, "fat": 0 }, "locations": ["coyoacan"], "soldOutAt": [] },
+    { "id": 11, "name": "Cold brew proteico de vainilla", "price": 85, "category": "café", "caffeine": true, "acceptsScoop": false, "nutrition": { "kcal": 170, "protein": 25, "sugar": 4, "carbs": 10, "fat": 3 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 12, "name": "Matcha latte proteico", "price": 88, "category": "té", "caffeine": true, "acceptsScoop": false, "nutrition": { "kcal": 210, "protein": 24, "sugar": 7, "carbs": 16, "fat": 5 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 13, "name": "Licuado de plátano y crema de cacahuate", "price": 89, "category": "licuados", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 410, "protein": 32, "sugar": 22, "carbs": 42, "fat": 13 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 14, "name": "Shake de cacao y avena", "price": 85, "category": "licuados", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 330, "protein": 30, "sugar": 9, "carbs": 36, "fat": 7 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 15, "name": "Licuado verde de espinaca y piña", "price": 79, "category": "licuados", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 220, "protein": 24, "sugar": 14, "carbs": 22, "fat": 3 }, "locations": ["roma", "coyoacan", "polanco"], "soldOutAt": [] },
+    { "id": 16, "name": "Bowl de claras, frijol y aguacate", "price": 92, "category": "bowls", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 360, "protein": 28, "sugar": 3, "carbs": 30, "fat": 14 }, "locations": ["roma", "coyoacan"], "soldOutAt": [] },
+    { "id": 17, "name": "Overnight oats de proteína", "price": 75, "category": "bowls", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 320, "protein": 24, "sugar": 9, "carbs": 38, "fat": 8 }, "locations": ["roma", "coyoacan"], "soldOutAt": [] },
+    { "id": 18, "name": "Yogurt griego con granola y frutos rojos", "price": 82, "category": "bowls", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 340, "protein": 22, "sugar": 16, "carbs": 40, "fat": 10 }, "locations": ["roma", "coyoacan"], "soldOutAt": [] },
+    { "id": 19, "name": "Açaí bowl con proteína", "price": 95, "category": "bowls", "caffeine": false, "acceptsScoop": false, "nutrition": { "kcal": 380, "protein": 20, "sugar": 24, "carbs": 52, "fat": 9 }, "locations": ["roma", "coyoacan"], "soldOutAt": ["roma"] }
   ],
   "orders": [
     {
       "id": 101,
+      "locationId": "roma",
       "customer": "Mariana",
-      "items": [{ "menuId": 1, "qty": 2, "notes": "extra caliente" }],
+      "items": [{ "menuId": 1, "qty": 2, "notes": "extra caliente", "extras": [] }],
       "status": "preparando",
-      "createdAt": "2026-11-24T09:12:00"
+      "createdAt": "2026-11-24T09:12:00",
+      "statusChangedAt": "2026-11-24T09:13:00"
     },
     {
       "id": 102,
+      "locationId": "roma",
       "customer": "José Guadalupe Hernández Villaseñor",
       "items": [
-        { "menuId": 4, "qty": 1, "notes": "poco hielo, sin vainilla, pero con espuma (¿se puede?)" },
-        { "menuId": 6, "qty": 3, "notes": "" }
+        { "menuId": 4, "qty": 1, "notes": "poco hielo, sin vainilla, pero con espuma (¿se puede?)", "extras": [] },
+        { "menuId": 6, "qty": 3, "notes": "", "extras": [] }
       ],
       "status": "recibido",
       "createdAt": "2026-11-24T09:14:00"
     },
     {
       "id": 103,
+      "locationId": "roma",
       "customer": "Ana",
-      "items": [{ "menuId": 3, "qty": 1, "notes": "" }],
+      "items": [{ "menuId": 3, "qty": 1, "notes": "", "extras": [] }],
       "status": "listo",
-      "createdAt": "2026-11-24T09:05:00"
+      "createdAt": "2026-11-24T09:05:00",
+      "statusChangedAt": "2026-11-24T09:10:00"
+    },
+    {
+      "id": 104,
+      "locationId": "roma",
+      "customer": "Bo",
+      "items": [{ "menuId": 11, "qty": 1, "notes": "", "extras": [] }],
+      "status": "recibido",
+      "createdAt": "2026-11-24T09:15:00"
+    },
+    {
+      "id": 105,
+      "locationId": "roma",
+      "customer": "Begoña Muñoz Ibáñez",
+      "items": [
+        { "menuId": 1, "qty": 1, "notes": "", "extras": ["scoop"] },
+        { "menuId": 17, "qty": 1, "notes": "", "extras": [] }
+      ],
+      "status": "preparando",
+      "createdAt": "2026-11-24T09:09:00",
+      "statusChangedAt": "2026-11-24T09:11:00"
+    },
+    {
+      "id": 106,
+      "locationId": "roma",
+      "customer": "Rodrigo",
+      "items": [
+        { "menuId": 13, "qty": 1, "notes": "", "extras": [] },
+        { "menuId": 8, "qty": 2, "notes": "uno sin azúcar, el otro con dos", "extras": [] },
+        { "menuId": 16, "qty": 1, "notes": "sin aguacate", "extras": [] },
+        { "menuId": 18, "qty": 1, "notes": "", "extras": [] }
+      ],
+      "status": "recibido",
+      "createdAt": "2026-11-24T09:08:00"
+    },
+    {
+      "id": 107,
+      "locationId": "roma",
+      "customer": "Lucía",
+      "items": [{ "menuId": 12, "qty": 1, "notes": "SIN lactosa, alérgica", "extras": ["scoop"] }],
+      "status": "recibido",
+      "createdAt": "2026-11-24T09:01:00"
+    },
+    {
+      "id": 108,
+      "locationId": "roma",
+      "customer": "Fer",
+      "items": [{ "menuId": 14, "qty": 1, "notes": "", "extras": [] }],
+      "status": "listo",
+      "createdAt": "2026-11-24T09:04:00",
+      "statusChangedAt": "2026-11-24T09:09:00"
+    },
+    {
+      "id": 109,
+      "locationId": "coyoacan",
+      "customer": "Ximena",
+      "items": [
+        { "menuId": 10, "qty": 1, "notes": "", "extras": [] },
+        { "menuId": 16, "qty": 1, "notes": "", "extras": [] }
+      ],
+      "status": "recibido",
+      "createdAt": "2026-11-24T09:13:00"
     }
   ]
 }

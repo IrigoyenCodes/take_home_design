@@ -1,0 +1,105 @@
+/*
+ * Grano design tokens. The only place where literal colors, sizes, durations or easings live.
+ * Palette "H · crema y cobalto" from the design canvas. Contrast ratios are WCAG 2, measured.
+ *
+ * Breakpoint (CSS variables can't be used inside @media, so it is the one literal allowed in
+ * modules): 900px — barra switches from tabs to 3 columns; cliente gets the fixed cart panel.
+ */
+:root {
+  /* Color · cliente (claro) */
+  --color-bg: #f6f0e4; /* crema */
+  --color-surface: #fffcf6;
+  --color-surface-2: #ece3d2;
+  --color-line: #e4dacb;
+  --color-line-strong: #cfc4b2;
+  --color-ink: #1a1f33; /* 14.4:1 on bg */
+  --color-ink-muted: #5a5e70; /* 5.7:1 on bg */
+  --color-accent: #2d4bb0; /* cobalto · 6.7:1 on bg */
+  --color-on-accent: #ffffff; /* 7.7:1 on accent */
+  --color-accent-soft: #e2e6f3; /* accent text on it: 6.1:1 */
+  --color-accent-light: #8ea2ff;
+  --color-scrim: rgb(26 31 51 / 45%);
+
+  /* Color · urgencia (barra; siempre con ícono + texto) */
+  --color-overdue: #ff6b5e; /* "Atrasado" · 5.8:1 on barra surface */
+  --color-late: #f5b83d; /* "Va tarde" · 9.2:1 */
+  --color-ready: #5bd08f; /* "Listo" · 8.4:1 */
+
+  /* Focus */
+  --focus-color: var(--color-accent);
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* Tipografía */
+  --font-sans: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  --text-12: 0.75rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-20: 1.25rem;
+  --text-24: 1.5rem;
+  --text-32: 2rem;
+  --text-40: 2.5rem;
+  --text-56: 3.5rem;
+  --text-display: 5.5rem; /* #pedido gigante en seguimiento */
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --weight-black: 900;
+
+  --leading-tight: 0.95;
+  --leading-snug: 1.25;
+  --leading-body: 1.5;
+  --tracking-tight: -0.03em;
+  --tracking-label: 0.06em;
+
+  /* Espacio (base 4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Forma */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-sheet: 24px;
+  --radius-pill: 999px;
+
+  /* Targets */
+  --target-min: 44px;
+  --target-barra: 56px;
+  --target-cta: 60px;
+
+  /* Movimiento */
+  --dur-fast: 120ms; /* press */
+  --dur-base: 200ms; /* cambio de estado */
+  --dur-slow: 320ms; /* hojas, Granito, celebración */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Sombras */
+  --shadow-raised: 0 1px 2px rgb(26 31 51 / 12%);
+  --shadow-sheet: 0 -8px 32px rgb(26 31 51 / 16%);
+}
+
+/* Barra: azul noche de alto contraste. El rojo se reserva para "Atrasado". */
+[data-theme='barra'] {
+  --color-bg: #0f1220;
+  --color-surface: #1a1f33;
+  --color-surface-2: #232a42;
+  --color-line: #343a52;
+  --color-line-strong: #4a5270;
+  --color-ink: #f6f0e4; /* 14.4:1 on surface */
+  --color-ink-muted: #c9cddb; /* 10.3:1 on surface */
+  --color-accent: #8ea2ff; /* botón primario */
+  --color-on-accent: #0f1220; /* 7.8:1 on accent */
+  --color-accent-soft: #232a42;
+  --focus-color: #f6f0e4; /* anillo crema: no compite con la urgencia */
+}

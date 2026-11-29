@@ -39,12 +39,14 @@ Prohibido: MUI, shadcn sin personalizar, Tailwind, cualquier kit con diseño pro
 - `src/features/cliente/` y `src/features/barra/`: pantallas y componentes de cada vista.
 
 Reglas de dominio:
+
 - El flujo de estados (`recibido → preparando → listo → entregado`) vive **solo** en `domain/status.ts`.
 - Los umbrales de urgencia viven **solo** en `domain/urgency.ts`.
 - Las sumas de nutrición (líneas, scoop y total del pedido) viven **solo** en `domain/nutrition.ts`; la disponibilidad por sucursal, en `domain/locations.ts`.
 - Los valores del dominio se usan tal como vienen en `db.json` (`'recibido'`, `'café'`, etc.).
 
 Patrones de datos:
+
 - Mutaciones de estado y de agotado: **optimistas**, con rollback **solo del ítem afectado** (nunca restaurar la lista completa) y `onSettled` que invalida solo si `qc.isMutating({ mutationKey }) === 1`.
 - Polling: barra 3 s, seguimiento 2.5 s (se detiene en `entregado`), menú 10 s + al enfocar. Pausar el intervalo mientras haya mutaciones en vuelo.
 - Crear pedido: no optimista; refetch del menú (`staleTime: 0`) y reconciliar el carrito antes del POST.
