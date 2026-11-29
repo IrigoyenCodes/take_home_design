@@ -19,7 +19,7 @@ Antes de dar por terminada una tarea: `npm run typecheck && npm run lint && npm 
 
 ## Stack (no agregar dependencias sin preguntar)
 
-Vite + React + TypeScript estricto · TanStack Query (estado del servidor) · Zustand + persist (carrito y perfil) · Radix Primitives (Dialog, Toast, Switch, Tabs) · Motion · React Router · CSS Modules + `src/styles/tokens.css` · `@fontsource` · Vitest.
+Vite + React + TypeScript estricto · TanStack Query (estado del servidor) · Zustand + persist (carrito y perfil) · Radix Primitives (Dialog, Toast, Switch, Tabs) · Motion · React Router · CSS Modules + `src/styles/tokens.css` · `@fontsource` · Vitest · `maplibre-gl` (solo en el mapa de sucursales, cargado con `import()`).
 
 Prohibido: MUI, shadcn sin personalizar, Tailwind, cualquier kit con diseño propio, CSS-in-JS.
 

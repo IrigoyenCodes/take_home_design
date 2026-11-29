@@ -37,7 +37,7 @@ Plan de implementación del take-home de Design Engineer. Se trabaja por fases (
 - Posición en cola y momento "Listo" en seguimiento.
 - Wake Lock en barra, modo `?falla`, banner offline con datos viejos visibles, contador en `document.title`.
 - Sucursales: "¿Dónde recoges?" con mapa y lista, menú y agotado por sucursal, `/barra?sucursal=roma`, aviso al cambiar de sucursal con carrito.
-- Cuestionario post-gym (boceto 3): qué entrenaste → cuánta proteína (shaker) y cafeína → sucursal → "Para ti". Opcional y saltable.
+- Cuestionario post-gym (boceto 3 v2): qué entrenaste → cuánta proteína (Granito) → sucursal con mapa → "Para ti". Opcional y saltable.
 - Figma y video.
 
 **P2 — si sobra**
@@ -362,19 +362,22 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 - Barra de carrito: "51 g proteína · Ver pedido · $205". Hoja del pedido: "Tu pedido suma 51 g de proteína · 530 kcal · 18 g azúcar" antes del nombre y de "Pedir".
 - Las sumas viven en `domain/nutrition.ts` (con tests). Leyenda fija: "Valores aproximados por porción".
 
-**Cuestionario post-gym (boceto 3 del lienzo)**
-- Primera visita: 3 pantallas con título gigante en mayúsculas, progreso "1 de 3" y "Saltar" siempre visible.
-  1. "¿Qué entrenaste hoy?": Pierna · Pecho y espalda · Cardio · Voy a entrenar · Día de descanso (íconos de línea propios, sin emojis).
-  2. "¿Cuánta proteína buscas?": shaker que se llena + `input type="range"` de 0 a 40 g (paso 5) y "¿Con cafeína?" Sí · No · Me da igual.
-  3. "¿Dónde recoges?": la lista de sucursales (reemplaza la pantalla suelta de sucursal en la primera visita) → "Ver menú para ti".
-- Resultado: chip "Hoy: pierna · 20 g o más · con cafeína · Cambiar", "Lo de siempre" sigue arriba (2 toques) y "Para ti" muestra 3 sugerencias; abajo, todo el menú.
-- Respuestas solo en el dispositivo (Zustand persist). `domain/recommend.ts` filtra por gramos y cafeína y ordena por proteína y luego por menos azúcar. No damos consejos de nutrición: el número lo elige el cliente.
+**Cuestionario post-gym (boceto 3 v2 del lienzo, con Granito)**
+- Primera visita: 3 pantallas con título gigante en mayúsculas (Hanken 900), progreso "1 de 3", "Saltar" siempre visible y barra inferior "‹" + "Continuar · 1/3".
+  1. "¿Qué entrenaste hoy?": 6 tarjetas ilustradas a dos tonos en cuadrícula de 2 — Pierna · Pecho y espalda · Brazos · Cardio · Voy a entrenar · Descanso — con subtítulo ("sentadilla, peso muerto"). La elegida lleva borde y palomita.
+  2. "¿Cuánta proteína?": **Granito**, la mascota (un grano de café cobalto), sube desde abajo según los gramos (10–40 g, paso 5) y cambia de cara cada 10 g: Tranqui → Despierto → Con todo → Modo bestia (sudor, vapor, brazos más grandes y tiembla). Etiqueta "CON TODO" junto a él y pastillas 10/20/30/40 g en la guía.
+     - Control real: `input type="range"` vertical (`writing-mode: vertical-lr`), operable con flechas, `aria-valuetext="30 gramos, con todo"`. Granito es `aria-hidden`.
+     - Movimiento: sube con resorte (`--dur-slow`); al cambiar de nivel, apretón de `--dur-fast` y `navigator.vibrate(10)` donde exista; el temblor de modo bestia se apaga con `prefers-reduced-motion`.
+  3. "¿Dónde recoges?": mapa MapLibre con pines en forma de grano + lista de radios → "Ver menú para ti".
+- La cafeína salió del cuestionario: queda como filtro del menú ("Con cafeína · Sin cafeína"). Menos pasos.
+- Resultado: tarjeta con Granito chiquito ("Pierna · 30 g o más · ¡Con todo! · Cambiar"), "Para ti" en tarjetas horizontales con el número grande (la que no llega lo dice: "a 2 g de tu meta"), "Lo de siempre" a 2 toques y abajo todo el menú.
+- Respuestas solo en el dispositivo (Zustand persist). `domain/recommend.ts` filtra por gramos y ordena por proteína y luego por menos azúcar; los niveles de Granito viven en el mismo archivo. No damos consejos de nutrición: el número lo elige el cliente.
 
 **Sucursales (boceto 1 del lienzo)**
 - Primera visita: "¿Dónde recoges?" con mapa + lista de radios (distancia, horario, qué cambia en su menú). Después se recuerda.
 - Header del menú: botón "Roma Norte ▾". Cada sección muestra cuántos productos hay y su rango de precio ("Café · 5 · $45–$85").
 - Cambiar de sucursal con carrito: si algo no existe ahí, hoja "¿Cambiar a Polanco Express?" con lo que saldría del pedido. Nada sale en silencio.
-- **Mapa:** MapLibre GL JS + estilo vectorial de OpenFreeMap (datos de OpenStreetMap, sin API key), recoloreado con los tokens y cargado con `import()` solo en esa pantalla. Atribución visible. La lista es el control accesible; si no hay internet, el mapa se oculta y la lista sigue funcionando. Dependencia nueva: `maplibre-gl` (pendiente de confirmar).
+- **Mapa:** MapLibre GL JS + estilo vectorial de OpenFreeMap (datos de OpenStreetMap, sin API key), recoloreado con los tokens y cargado con `import()` solo en esa pantalla. Atribución visible. La lista es el control accesible; si no hay internet, el mapa se oculta y la lista sigue funcionando. Dependencia nueva aprobada: `maplibre-gl` 6.x. Pines en forma de grano de café (marcadores HTML, cada uno un `<button>` con nombre de la sucursal).
 
 ---
 
