@@ -1,18 +1,26 @@
-# Diseño: inspiración y user journey
+# Diseño: inspiración, personas, flujos y bocetos
 
 Lienzo de diseño (privado hasta que lo compartas desde su menú Share):
 https://claude.ai/artifact/429K4taZpSu1s1PjqLtqzF
 
+## Decisiones vigentes (29 nov 2026)
+
+- **Concepto:** café con proteína. Proteína, kcal y azúcar en cada producto; el scoop (+20 g) es el único extra.
+- **Color:** crema y cobalto (paleta H). Un solo acento, proporción 80 / 15 / 5.
+- **Sucursales:** 3, con menú y agotado por sucursal. Mapa con MapLibre + OpenFreeMap (propuesto); la lista es el control accesible.
+- **Agotado:** solo el pan dulce se acaba.
+
 ## Páginas del lienzo
 
-1. **Inspiración**: tus referencias, apps de café de México y globales (capturas de App Store), síntesis contra las 4 preguntas del brief, dirección visual, exploración de "Lo que más pides", referencia de Awwwards (BKKDW26) y tres direcciones de color y tipo.
-2. **Personas**: Mariana (cliente, 375 px, una mano) y Rocío (barra, tablet a 1 m).
-3. **User flow**: cliente (lo de siempre en 2 toques, validación de agotados antes del POST) y barra (avanzar, deshacer, 86).
-4. **Bocetos**: pendiente, después de elegir dirección.
+1. **Inspiración:** tus referencias, apps de café de México y globales (App Store), síntesis, la referencia de Awwwards (BKKDW26) y tres rondas de color hasta llegar a crema y cobalto.
+2. **Café con proteína:** referencias de apps con macros (sweetgreen, MacrosFirst, MyFitnessPal), reglas para mostrar números y modelo de datos.
+3. **Personas:** Mariana (cliente, sale del gym, 375 px, una mano) y Rocío (barra, tablet a 1 m).
+4. **User flow:** cliente y barra. Versión en Mermaid en [`flows.md`](flows.md).
+5. **Bocetos:** 1 · menú por sucursal y 2 · menú con proteína (375 px).
 
 ## Fuentes de la investigación (noviembre 2026)
 
 - App Store México: Starbucks México, Caffenio, Tim Hortons MX, Cielito Querido, Café Punta del Cielo.
-- App Store EE. UU.: Starbucks, Blue Bottle, Joe & the Juice, Blank Street, Luckin.
+- App Store EE. UU.: Starbucks, Blue Bottle, Joe & the Juice, Blank Street, Luckin, sweetgreen, MacrosFirst, MyFitnessPal.
 - Awwwards: BKKDW26 "Coffee Ground Zero" (Greydient Lab). La búsqueda `#coffee` de Awwwards y Dribbble bloquean navegadores automáticos.
 - KDS de Toast y Square: avisos por minutos y recuperar tickets (documentación pública).

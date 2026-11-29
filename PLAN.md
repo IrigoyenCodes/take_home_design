@@ -9,7 +9,10 @@ Plan de implementación del take-home de Design Engineer. Se trabaja por fases (
 - **Pantallas clave:** cliente = **Menú + pedido** (ahí viven "lo de siempre" y "se agotó"); barra = **Cola** (ahí viven "qué va primero", deshacer y 86). Seguimiento del pedido: versión simple pero pulida.
 - **Stack:** Vite + React + TS · TanStack Query · Zustand · Radix Primitives · Motion · CSS Modules + tokens en CSS variables.
 - **Datos:** json-server 0.17.4 con `--delay 600`, polling y UI optimista para que nada espere los 600 ms.
-- **Identidad:** "grana cochinilla" + lenguaje de comanda.
+- **Concepto (29 nov):** café con proteína. Cada producto muestra proteína, kcal y azúcar por porción; el **scoop de proteína (+20 g · +$20)** es el único extra.
+- **Identidad:** **crema y cobalto** (paleta H del lienzo) + lenguaje de comanda y de etiqueta nutrimental. Sustituye a "grana cochinilla".
+- **Sucursales:** 3 sucursales con menú un poco distinto. El cliente elige dónde recoge (mapa + lista) y cada barra opera la suya. Solo el pan dulce se agota.
+- **Lienzo de diseño:** inspiración, personas, user flows y bocetos en `docs/design/README.md`.
 - **Tiempo objetivo:** ~12 h efectivas dentro de las 24. Se recorta alcance, nunca estados ni pulido.
 
 ---
@@ -21,6 +24,8 @@ Plan de implementación del take-home de Design Engineer. Se trabaja por fases (
 - Menú por HTTP, agregar al pedido, `POST /orders`, seguimiento básico.
 - Cola en columnas con prioridad visible, avanzar estado, deshacer sin modal.
 - Marcar agotado en barra → se refleja en cliente, incluido lo que ya está en el carrito.
+- Proteína, kcal y azúcar en cada fila; ordenar por "Más proteína" · "Menos azúcar" · "Precio"; filtro "Solo 20 g o más".
+- Hoja de producto con tabla nutrimental y scoop; total de proteína del pedido antes de "Pedir"; "+ scoop" visible en el ticket de barra.
 - Carga y error en ambas pantallas; nada roto entre 375 y 1280 px.
 - README ≤ 15 líneas y AI.md.
 
@@ -30,12 +35,13 @@ Plan de implementación del take-home de Design Engineer. Se trabaja por fases (
 - Tira "All day", badge "Nuevo", ticket con aviso "Tiene agotado".
 - Posición en cola y momento "Listo" en seguimiento.
 - Wake Lock en barra, modo `?falla`, banner offline con datos viejos visibles, contador en `document.title`.
+- Sucursales: "¿Dónde recoges?" con mapa y lista, menú y agotado por sucursal, `/barra?sucursal=roma`, aviso al cambiar de sucursal con carrito.
 - Figma y video.
 
 **P2 — si sobra**
 - `SEED=rush` (hora pico), sonido de pedido nuevo, navegación con flechas entre tickets, densidad con container queries.
 
-**Fuera (va al README):** pago, login, tamaños/leches, historial, SSE/websockets, cancelación de pedidos.
+**Fuera (va al README):** pago, login, tamaños/leches (el scoop es el único extra), metas diarias o conteo de macros por usuario, historial, SSE/websockets, cancelación de pedidos.
 
 ---
 
@@ -64,12 +70,13 @@ scripts/seed.mjs
 src/
   styles/   tokens.css · reset.css · global.css
   lib/      api.ts · format.ts · useNow.ts · storage.ts
-  domain/   types.ts · status.ts · urgency.ts · cart.ts (+ *.test.ts)
-  queries/  menu.ts · orders.ts · undo.ts
+  domain/   types.ts · status.ts · urgency.ts · cart.ts · nutrition.ts · locations.ts (+ *.test.ts)
+  queries/  menu.ts · orders.ts · locations.ts · undo.ts
   ui/       Button · Stepper · Chip · Badge · Sheet · Toast · Switch · Skeleton
             Money · Timer · LiveRegion · EmptyState · ErrorState · Wordmark
   features/cliente/  MenuScreen · MenuRow · ProductSheet · CartBar · CartPanel
                      LoDeSiempre · ActiveOrderPill · TrackingScreen · StatusSteps
+                     SortTabs · NutritionTable · ScoopSwitch · LocationPicker · LocationMap
   features/barra/    QueueScreen · QueueColumn · OrderTicket · AllDayStrip
                      AvailabilityPanel · LiveIndicator
 CLAUDE.md · README.md · AI.md · PLAN.md
@@ -126,6 +133,8 @@ server: {
 
 **Datos del seed** — conservar los 3 pedidos originales y agregar:
 - ~6 productos: Café de olla, Latte de cajeta, Americano, Pan de elote, Agua mineral, Galleta de avena.
+- Productos de proteína: Cold brew proteico de vainilla, Matcha latte proteico, Overnight oats de proteína, Concha proteica. Todos los productos llevan `nutrition` (valores de ejemplo, no información nutrimental real).
+- 3 sucursales (`locations`): Roma Norte (menú completo), Coyoacán (+ café de olla y pan de elote), Polanco Express (sin pan dulce). Solo el pan dulce arranca agotado; el Chai del brief queda disponible (supuesto para el README).
 - ~6 pedidos: uno de 14 min (para "atrasado"), uno con 4 líneas, nota de alergia ("SIN lactosa, alérgica"), nombre de 2 letras ("Bo"), nombre con ñ y acentos, uno "listo" que lleva 5 min esperando.
 
 ---
@@ -134,12 +143,19 @@ server: {
 
 ```ts
 type Category = 'café' | 'té' | 'panadería';
-interface MenuItem { id: number; name: string; price: number; category: Category; soldOut: boolean }
+interface Nutrition { kcal: number; protein: number; sugar: number; carbs: number; fat: number } // por porción, en g
+type LocationId = 'roma' | 'coyoacan' | 'polanco';
+interface Location { id: LocationId; name: string; address: string; closes: string; lat: number; lng: number }
+interface MenuItem {
+  id: number; name: string; price: number; category: Category; nutrition: Nutrition;
+  locations: LocationId[]; soldOutAt: LocationId[]; // reemplaza al booleano soldOut del brief
+}
+interface Extra { id: 'scoop'; name: string; price: number; nutrition: Nutrition }
 
 type OrderStatus = 'recibido' | 'preparando' | 'listo' | 'entregado'; // "entregado" = supuesto nuestro
-interface OrderItem { menuId: number; qty: number; notes: string }
+interface OrderItem { menuId: number; qty: number; notes: string; extras?: Extra['id'][] }
 interface Order {
-  id: number; customer: string; items: OrderItem[]; status: OrderStatus;
+  id: number; locationId: LocationId; customer: string; items: OrderItem[]; status: OrderStatus;
   createdAt: string; statusChangedAt?: string;
 }
 ```
@@ -233,18 +249,22 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 ## 7. Sistema de diseño (tokens)
 
-**Color — cliente (claro)**
-- Fondo crema `#FBF5EC` · superficies `#FFFFFF` / `#F3EADF` · texto café tostado `#2A1A12`.
-- **Grana** `#A3142B` como único acento (≈7.8:1 con texto blanco, ≈7:1 sobre crema — verificar con un checker).
+**Color — cliente (claro): crema y cobalto** (contrastes WCAG 2 medidos)
+- Crema `#F6F0E4` (fondo) · superficie `#FFFCF6` · superficie 2 `#ECE3D2` · líneas `#E4DACB`.
+- Tinta azul noche `#1A1F33` (14.4:1 sobre crema) · secundario `#5A5E70` (5.7:1).
+- **Cobalto** `#2D4BB0` como único acento (6.7:1 sobre crema; blanco encima 7.7:1) · cobalto suave `#E2E6F3` (cobalto encima 6.1:1).
+- **Proporción 80 / 15 / 5:** crema, tinta y acento. El cobalto solo va en la acción principal, la píldora del pedido, el carrito y los gramos de proteína.
+- Sin semáforos ni octágonos negros para la nutrición (en México el octágono es advertencia, NOM-051).
 
 **Color — barra (`[data-theme="barra"]`)**
-- Oscuro de alto contraste: fondo `#17110D` · superficie `#231A14` · texto `#F6EEE4`.
-- **Choque semántico a resolver:** grana es rojo y "atrasado" también. En barra la marca casi desaparece (solo wordmark y foco); botones neutros (crema sobre oscuro); el rojo se reserva para "atrasado", siempre con ícono + texto. Ámbar = "va tarde", verde = "listo".
+- Oscuro azul noche: fondo `#0F1220` · superficie `#1A1F33` · texto `#F6F0E4` (14.4:1) · secundario `#C9CDDB` (10.3:1).
+- Botón primario cobalto claro `#8EA2FF` con texto `#0F1220` (7.8:1). El azul ya no choca con la urgencia: rojo `#FF6B5E` = "atrasado" (5.8:1), ámbar `#F5B83D` = "va tarde" (9.2:1), verde `#5BD08F` = "listo" (8.4:1), siempre con ícono + texto.
+- Foco: anillo crema; "+ scoop" como etiqueta invertida (crema sobre oscuro).
 
 **Tipografía**
-- Fraunces (wordmark, títulos, nombre del cliente).
-- Hanken Grotesk o Instrument Sans (UI).
-- JetBrains Mono o IBM Plex Mono con `font-variant-numeric: tabular-nums` (#, timers, precios).
+- Hanken Grotesk (UI y títulos, 800 con interletra apretada para el wordmark) — la usada en los bocetos.
+- JetBrains Mono con `font-variant-numeric: tabular-nums` (#, timers, precios, gramos).
+- Fraunces queda como opción para títulos si se quiere un toque editorial (decisión abierta).
 - Escala: 12 / 14 / 16 / 20 / 24 / 32 / 40 / 56. Inputs ≥ 16 px (evita zoom en iOS).
 
 **Espacio y forma**
@@ -325,9 +345,22 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 **Seguimiento `/pedido/:id`**
 - `#104` gigante + nombre + 3 pasos (Recibido → Preparando → Listo).
 - "Hay 2 pedidos antes del tuyo" (calculado con `GET /orders`; solo estados reales).
-- **Listo:** fondo completo grana, "¡Listo, Mariana! Pasa a barra y di #104", cambia `document.title`, `navigator.vibrate` donde exista.
+- **Listo:** fondo completo cobalto, "¡Listo, Mariana! Pasa a barra y di #104", cambia `document.title`, `navigator.vibrate` donde exista.
 - **Entregado:** "Que lo disfrutes" + "Pedir otra vez".
 - Falla de refresco: mantener último estado conocido + "reintentando". Id inexistente: "No encontramos ese pedido".
+
+**Proteína (boceto 2 del lienzo)**
+- Cada fila: nombre · "**25 g proteína** · 170 kcal · 4 g azúcar" en mono (proteína en cobalto, lo demás en tinta) · precio · "+".
+- Orden con tabs: "Más proteína" · "Menos azúcar" · "Precio"; interruptor "Solo 20 g o más". Ambos se recuerdan en el dispositivo.
+- Hoja de producto: tabla nutrimental (rayas gruesas, sin colores) y switch "Agregar scoop de proteína · +20 g · +$20". Al prenderlo los números cambian en `--dur-base` y se anuncia "Ahora 26 g de proteína".
+- Barra de carrito: "51 g proteína · Ver pedido · $205". Hoja del pedido: "Tu pedido suma 51 g de proteína · 530 kcal · 18 g azúcar" antes del nombre y de "Pedir".
+- Las sumas viven en `domain/nutrition.ts` (con tests). Leyenda fija: "Valores aproximados por porción".
+
+**Sucursales (boceto 1 del lienzo)**
+- Primera visita: "¿Dónde recoges?" con mapa + lista de radios (distancia, horario, qué cambia en su menú). Después se recuerda.
+- Header del menú: botón "Roma Norte ▾". Cada sección muestra cuántos productos hay y su rango de precio ("Café · 5 · $45–$85").
+- Cambiar de sucursal con carrito: si algo no existe ahí, hoja "¿Cambiar a Polanco Express?" con lo que saldría del pedido. Nada sale en silencio.
+- **Mapa:** MapLibre GL JS + estilo vectorial de OpenFreeMap (datos de OpenStreetMap, sin API key), recoloreado con los tokens y cargado con `import()` solo en esa pantalla. Atribución visible. La lista es el control accesible; si no hay internet, el mapa se oculta y la lista sigue funcionando. Dependencia nueva: `maplibre-gl` (pendiente de confirmar).
 
 ---
 
@@ -356,7 +389,9 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 - **Estados (cliente):** "Recibimos tu pedido" · "Lo estamos preparando" · "¡Listo! Pasa a barra" · "Que lo disfrutes".
 - **Acciones (barra):** "Empezar" · "Marcar listo" · "Entregar" · "Regresar a {estado}".
-- **Agotado:** "Se acabó" · "Se nos acabó la concha. ¿La cambiamos por un pan de elote?"
+- **Agotado:** "Se acabó por hoy" · "Se nos acabó la concha. ¿La cambiamos por un pan de elote?"
+- **Proteína:** "Agregar scoop de proteína · +20 g · +$20" · "Ahora 26 g de proteína" · "Tu pedido suma 51 g de proteína" · "Valores aproximados por porción".
+- **Sucursales:** "¿Dónde recoges?" · "Usar mi ubicación" · "¿Cambiar a Polanco Express? Ahí no hay pan dulce."
 - **Deshacer:** "#102 pasó a Preparando · Deshacer" · "Concha agotada · Deshacer".
 - **Errores:** "No pudimos cargar el menú. Revisa tu conexión" · "Reintentar" · "Tu pedido no se envió. Tu carrito sigue aquí".
 - **Vacíos:** "Nada en cola. Buen momento para purgar la vaporera" · "Cuando pidas, aquí queda tu de siempre".

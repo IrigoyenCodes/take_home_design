@@ -27,7 +27,8 @@ Prohibido: MUI, shadcn sin personalizar, Tailwind, cualquier kit con diseño pro
 
 - Mock: json-server **0.17.4** con `--delay 600`. El frontend llama a `/api/*` (proxy de Vite → :3001).
 - `mock/db.seed.json` es la fuente versionada; `mock/db.json` lo genera `scripts/seed.mjs` y está en `.gitignore`. **Nunca edites `mock/db.json` a mano.**
-- Endpoints: `GET /menu`, `PATCH /menu/:id`, `GET /orders`, `GET /orders/:id`, `POST /orders`, `PATCH /orders/:id`.
+- Endpoints: `GET /menu`, `PATCH /menu/:id`, `GET /orders`, `GET /orders/:id`, `POST /orders`, `PATCH /orders/:id`, `GET /locations`, `GET /extras`.
+- Concepto: café con proteína. Cada producto trae `nutrition` por porción (valores de ejemplo) y el scoop de proteína es el único extra. Hay 3 sucursales; el menú y el agotado (`soldOutAt`) son por sucursal.
 - **Nada de datos hardcodeados en componentes.** Todo viene por HTTP o se deriva en `src/domain/`.
 
 ## Arquitectura
@@ -40,6 +41,7 @@ Prohibido: MUI, shadcn sin personalizar, Tailwind, cualquier kit con diseño pro
 Reglas de dominio:
 - El flujo de estados (`recibido → preparando → listo → entregado`) vive **solo** en `domain/status.ts`.
 - Los umbrales de urgencia viven **solo** en `domain/urgency.ts`.
+- Las sumas de nutrición (líneas, scoop y total del pedido) viven **solo** en `domain/nutrition.ts`; la disponibilidad por sucursal, en `domain/locations.ts`.
 - Los valores del dominio se usan tal como vienen en `db.json` (`'recibido'`, `'café'`, etc.).
 
 Patrones de datos:
@@ -52,7 +54,10 @@ Patrones de datos:
 ## Estilo y diseño
 
 - **Solo tokens.** Ningún color, tamaño de fuente, espacio, radio, duración o easing literal fuera de `tokens.css`. Si falta un token, propónlo en vez de inventar un valor.
-- Tema de barra con `[data-theme="barra"]` (oscuro, alto contraste). En barra el rojo se reserva para "atrasado".
+- Paleta crema y cobalto: un solo acento (`--accent`, cobalto) en la acción principal, la píldora del pedido, el carrito y los gramos de proteína. Proporción 80 / 15 / 5.
+- Tema de barra con `[data-theme="barra"]` (azul noche, alto contraste). En barra el rojo se reserva para "atrasado".
+- Nutrición: siempre con unidad y palabra completa ("25 g proteína", nunca "P25"); la proteína primero. Sin semáforos ni octágonos (en México el octágono negro es advertencia).
+- Mapa de sucursales: complemento visual; la lista de sucursales es el control accesible y funciona sin internet.
 - Números (#pedido, timers, precios) con la fuente mono y `font-variant-numeric: tabular-nums`.
 - Dinero con `formatMoney()` de `lib/format.ts` (es-MX, MXN, sin decimales).
 - Mobile first: estilos base para 375 px, luego `min-width`. Verificar siempre a 375 y 1280 px.
@@ -85,7 +90,7 @@ Cada vista que consume datos resuelve **carga** (skeleton con la forma real del 
 
 ## Datos raros que deben verse bien
 
-Nombres largos (`José Guadalupe Hernández Villaseñor`: en barra se parte en 2 líneas, nunca se trunca), notas contradictorias o con preguntas, productos con nombres largos, cantidades > 1, productos agotados desde el inicio.
+Nombres largos (`José Guadalupe Hernández Villaseñor`: en barra se parte en 2 líneas, nunca se trunca), notas contradictorias o con preguntas, productos con nombres largos, cantidades > 1, productos agotados desde el inicio, productos con 0 g de proteína (espresso), pan dulce agotado solo en una sucursal, "+ scoop" en varias líneas del mismo pedido.
 
 ## Forma de trabajar
 
