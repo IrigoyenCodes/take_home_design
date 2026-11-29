@@ -11,7 +11,8 @@ Plan de implementación del take-home de Design Engineer. Se trabaja por fases (
 - **Datos:** json-server 0.17.4 con `--delay 600`, polling y UI optimista para que nada espere los 600 ms.
 - **Concepto (29 nov):** café con proteína. Cada producto muestra proteína, kcal y azúcar por porción; el **scoop de proteína (+20 g · +$20)** es el único extra.
 - **Identidad:** **crema y cobalto** (paleta H del lienzo) + lenguaje de comanda y de etiqueta nutrimental. Sustituye a "grana cochinilla".
-- **Sucursales:** 3 sucursales con menú un poco distinto. El cliente elige dónde recoge (mapa + lista) y cada barra opera la suya. Solo el pan dulce se agota.
+- **Sucursales:** 3 sucursales con menú un poco distinto. El cliente elige dónde recoge (mapa + lista) y cada barra opera la suya.
+- **Menú para gym:** Café y matcha · Licuados · Bowls · Antojos. Solo se agota lo que se prepara por lote en la mañana (bowls y antojos); las bebidas siempre hay.
 - **Lienzo de diseño:** inspiración, personas, user flows y bocetos en `docs/design/README.md`.
 - **Tiempo objetivo:** ~12 h efectivas dentro de las 24. Se recorta alcance, nunca estados ni pulido.
 
@@ -134,8 +135,12 @@ server: {
 
 **Datos del seed** — conservar los 3 pedidos originales y agregar:
 - ~6 productos: Café de olla, Latte de cajeta, Americano, Pan de elote, Agua mineral, Galleta de avena.
-- Productos de proteína: Cold brew proteico de vainilla, Matcha latte proteico, Overnight oats de proteína, Concha proteica. Todos los productos llevan `nutrition` (valores de ejemplo, no información nutrimental real).
-- 3 sucursales (`locations`): Roma Norte (menú completo), Coyoacán (+ café de olla y pan de elote), Polanco Express (sin pan dulce). Solo el pan dulce arranca agotado; el Chai del brief queda disponible (supuesto para el README).
+- Menú para gym (ver lienzo, "Menú para gym"), todo con `nutrition` (valores de ejemplo, no información nutrimental real):
+  - **Café y matcha** (siempre hay; todo admite scoop): Cold brew proteico de vainilla, Matcha latte proteico + los del brief.
+  - **Licuados** (nuevo, siempre hay): Licuado de plátano y crema de cacahuate, Shake de cacao y avena, Licuado verde de espinaca y piña.
+  - **Bowls** (nuevo, se acaban): Bowl de claras, frijol y aguacate, Overnight oats de proteína, Yogurt griego con granola y frutos rojos, Açaí bowl con proteína.
+  - **Antojos** (los del brief, se acaban): Croissant de mantequilla y Concha de vainilla. Se quedan porque el pedido #102 del brief lleva 3 croissants.
+- 3 sucursales (`locations`): Roma Norte (menú completo), Coyoacán (+ café de olla), Polanco Express (solo bebidas: sin bowls ni antojos). Arrancan agotados el Açaí bowl en Roma y la Concha; el Chai del brief queda disponible (supuesto para el README).
 - ~6 pedidos: uno de 14 min (para "atrasado"), uno con 4 líneas, nota de alergia ("SIN lactosa, alérgica"), nombre de 2 letras ("Bo"), nombre con ñ y acentos, uno "listo" que lleva 5 min esperando.
 
 ---
@@ -143,7 +148,7 @@ server: {
 ## 5. Modelo de datos
 
 ```ts
-type Category = 'café' | 'té' | 'panadería';
+type Category = 'café' | 'té' | 'licuados' | 'bowls' | 'panadería'; // 'panadería' se muestra como "Antojos"
 interface Nutrition { kcal: number; protein: number; sugar: number; carbs: number; fat: number } // por porción, en g
 type LocationId = 'roma' | 'coyoacan' | 'polanco';
 interface Location { id: LocationId; name: string; address: string; closes: string; lat: number; lng: number }
@@ -299,7 +304,7 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 - En "Listo": "Lleva 4 min esperando" (detecta al cliente que no viene).
 
 **Disponibilidad (86)**
-- Panel lateral con productos por categoría y un Switch por fila; toast "Concha agotada · Deshacer".
+- Panel lateral con productos por categoría y un Switch por fila; toast "Açaí bowl agotado · Deshacer". Solo bowls y antojos tienen switch: las bebidas no se agotan.
 - **Las filas no se reordenan al cambiar** (un objetivo que se mueve provoca toques equivocados).
 
 **< 900 px (tablet vertical / 375)**
@@ -400,8 +405,8 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 - **Acciones (barra):** "Empezar" · "Marcar listo" · "Entregar" · "Regresar a {estado}".
 - **Agotado:** "Se acabó por hoy" · "Se nos acabó la concha. ¿La cambiamos por un pan de elote?"
 - **Proteína:** "Agregar scoop de proteína · +20 g · +$20" · "Ahora 26 g de proteína" · "Tu pedido suma 51 g de proteína" · "Valores aproximados por porción".
-- **Sucursales:** "¿Dónde recoges?" · "Usar mi ubicación" · "¿Cambiar a Polanco Express? Ahí no hay pan dulce."
-- **Deshacer:** "#102 pasó a Preparando · Deshacer" · "Concha agotada · Deshacer".
+- **Sucursales:** "¿Dónde recoges?" · "Usar mi ubicación" · "¿Cambiar a Polanco Express? Ahí solo hay bebidas."
+- **Deshacer:** "#102 pasó a Preparando · Deshacer" · "Açaí bowl agotado · Deshacer".
 - **Errores:** "No pudimos cargar el menú. Revisa tu conexión" · "Reintentar" · "Tu pedido no se envió. Tu carrito sigue aquí".
 - **Vacíos:** "Nada en cola. Buen momento para purgar la vaporera" · "Cuando pidas, aquí queda tu de siempre".
 
@@ -438,7 +443,7 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 - [ ] Panel de disponibilidad (25 min)
 - [ ] Estados: carga, vacío, error, offline (20 min)
 - [ ] Tabs para < 900 px (25 min)
-- ✔ Checkpoint: avanzar y deshacer sin modal; marcar la concha agotada.
+- ✔ Checkpoint: avanzar y deshacer sin modal; marcar el açaí bowl agotado.
 
 ### F4 · Cliente (16:45–19:45)
 - [ ] Menú + "+" rápido + hoja de producto (60 min)

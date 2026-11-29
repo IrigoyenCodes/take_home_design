@@ -8,7 +8,7 @@ https://claude.ai/artifact/429K4taZpSu1s1PjqLtqzF
 - **Concepto:** café con proteína. Proteína, kcal y azúcar en cada producto; el scoop (+20 g) es el único extra.
 - **Color:** crema y cobalto (paleta H). Un solo acento, proporción 80 / 15 / 5.
 - **Sucursales:** 3, con menú y agotado por sucursal. Mapa con MapLibre + OpenFreeMap (propuesto); la lista es el control accesible.
-- **Agotado:** solo el pan dulce se acaba.
+- **Menú para gym:** Café y matcha · Licuados · Bowls · Antojos. Solo se agotan bowls y antojos (se preparan por lote); las bebidas siempre hay.
 
 ## Páginas del lienzo
 

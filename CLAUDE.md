@@ -90,7 +90,7 @@ Cada vista que consume datos resuelve **carga** (skeleton con la forma real del 
 
 ## Datos raros que deben verse bien
 
-Nombres largos (`José Guadalupe Hernández Villaseñor`: en barra se parte en 2 líneas, nunca se trunca), notas contradictorias o con preguntas, productos con nombres largos, cantidades > 1, productos agotados desde el inicio, productos con 0 g de proteína (espresso), pan dulce agotado solo en una sucursal, "+ scoop" en varias líneas del mismo pedido.
+Nombres largos (`José Guadalupe Hernández Villaseñor`: en barra se parte en 2 líneas, nunca se trunca), notas contradictorias o con preguntas, productos con nombres largos, cantidades > 1, productos agotados desde el inicio, productos con 0 g de proteína (espresso), un bowl agotado solo en una sucursal, una sucursal sin cocina (solo bebidas), "+ scoop" en varias líneas del mismo pedido.
 
 ## Forma de trabajar
 

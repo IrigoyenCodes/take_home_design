@@ -45,9 +45,9 @@ flowchart LR
     L -. por error .-> U[Deshacer<br/>toast · ⌘Z · Recuperar último] --> P
 
     subgraph Disponibilidad [Disponibilidad · 86]
-        AG[Se acaba la concha proteica] --> SWT[Switch “Agotado”<br/>solo esta sucursal]
-        SWT --> T[Toast “Concha agotada · Deshacer”]
-        T --> TK[Tickets con concha: “Tiene agotado”]
+        AG[Se acaba el açaí bowl<br/>se preparó en la mañana] --> SWT[Switch “Agotado”<br/>solo esta sucursal]
+        SWT --> T[Toast “Açaí bowl agotado · Deshacer”]
+        T --> TK[Tickets con açaí bowl: “Tiene agotado”]
     end
     TK -. cada 10 s .-> CL[[Cliente ve “Se acabó por hoy”<br/>Pedir bloqueado con motivo]]
 ```
