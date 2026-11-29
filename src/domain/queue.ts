@@ -62,3 +62,16 @@ export function ordersAhead(orders: readonly Order[], mine: Order): number {
         (o.createdAt === mine.createdAt && o.id < mine.id)),
   ).length;
 }
+
+/**
+ * "Tiene agotado": items of a pending order that ran out at its branch after it was placed.
+ * Returns menu ids, so the ticket can mark each line.
+ */
+export function soldOutInOrder(order: Order, menuById: MenuById): Set<number> {
+  if (order.status !== 'recibido' && order.status !== 'preparando') return new Set();
+  return new Set(
+    order.items
+      .map((item) => item.menuId)
+      .filter((id) => menuById.get(id)?.soldOutAt.includes(order.locationId)),
+  );
+}

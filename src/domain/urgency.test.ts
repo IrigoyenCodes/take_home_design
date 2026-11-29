@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { minutesSince, orderAgeMin, urgencyOf, URGENCY_LABEL, waitingMin } from './urgency';
+import {
+  isNew,
+  minutesSince,
+  NEW_BADGE_MS,
+  orderAgeMin,
+  urgencyOf,
+  URGENCY_LABEL,
+  waitingMin,
+} from './urgency';
 
 const NOW = Date.parse('2026-11-24T09:15:00Z');
 
@@ -25,5 +33,12 @@ describe('urgency', () => {
     expect(orderAgeMin(order, NOW)).toBe(14);
     expect(waitingMin(order, NOW)).toBe(4);
     expect(waitingMin({ createdAt: order.createdAt }, NOW)).toBe(14);
+  });
+
+  it('wears the "Nuevo" badge for the first 10 seconds only', () => {
+    const at = (ms: number) => ({ createdAt: new Date(NOW - ms).toISOString() });
+    expect(isNew(at(0), NOW)).toBe(true);
+    expect(isNew(at(NEW_BADGE_MS - 1), NOW)).toBe(true);
+    expect(isNew(at(NEW_BADGE_MS), NOW)).toBe(false);
   });
 });

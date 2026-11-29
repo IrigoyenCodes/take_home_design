@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allDay, ordersAhead, queueColumns, sortColumn } from './queue';
+import { allDay, ordersAhead, queueColumns, soldOutInOrder, sortColumn } from './queue';
 import { menuById, order } from './test-fixtures';
 
 const orders = [
@@ -59,5 +59,18 @@ describe('queue', () => {
     if (!mine) throw new Error('fixture');
     expect(ordersAhead(orders, mine)).toBe(2); // 107 and 105; 109 is another branch
     expect(ordersAhead(orders, { ...mine, status: 'listo' })).toBe(0);
+  });
+
+  it('marks items that ran out at the order branch, only while it is pending', () => {
+    const withAcai = order({
+      id: 120,
+      items: [
+        { menuId: 19, qty: 1, notes: '' },
+        { menuId: 1, qty: 1, notes: '' },
+      ],
+    });
+    expect([...soldOutInOrder(withAcai, menuById)]).toEqual([19]);
+    expect(soldOutInOrder({ ...withAcai, locationId: 'coyoacan' }, menuById).size).toBe(0);
+    expect(soldOutInOrder({ ...withAcai, status: 'listo' }, menuById).size).toBe(0);
   });
 });

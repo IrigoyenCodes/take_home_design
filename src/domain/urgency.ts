@@ -31,3 +31,10 @@ export function waitingMin(
 ): number {
   return minutesSince(order.statusChangedAt ?? order.createdAt, now);
 }
+
+/** How long a ticket wears the "Nuevo" badge after it comes in. */
+export const NEW_BADGE_MS = 10_000;
+
+export function isNew(order: Pick<Order, 'createdAt'>, now: number): boolean {
+  return now - Date.parse(order.createdAt) < NEW_BADGE_MS;
+}
