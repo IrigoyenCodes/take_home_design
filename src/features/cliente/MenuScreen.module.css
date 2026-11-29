@@ -172,8 +172,16 @@
 }
 
 @media (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--width-cart);
+    align-items: start;
+  }
+
   .main {
+    width: 100%;
     max-width: var(--width-content);
+    margin-inline: auto;
     padding: 0 var(--space-5) var(--space-8);
   }
 

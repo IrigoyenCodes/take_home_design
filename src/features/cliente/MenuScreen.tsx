@@ -11,6 +11,7 @@ import {
 } from '../../domain/menu';
 import type { CartLine, LocationId, MenuItem } from '../../domain/types';
 import { formatMoney } from '../../lib/format';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 import { useCart } from '../../stores/cart';
 import { useMenuPrefs } from '../../stores/menuPrefs';
 import { useProfile } from '../../stores/profile';
@@ -20,6 +21,7 @@ import { ErrorState } from '../../ui/ErrorState';
 import { Notice } from '../../ui/Notice';
 import { Skeleton } from '../../ui/Skeleton';
 import { Switch } from '../../ui/Switch';
+import { Cart } from './Cart';
 import { ClientHeader } from './ClientHeader';
 import { MenuRow } from './MenuRow';
 import { ProductSheet } from './ProductSheet';
@@ -34,7 +36,8 @@ export function MenuScreen() {
 }
 
 function Menu({ locationId }: { locationId: LocationId }) {
-  const { menu, extrasById, location } = useClientData(locationId);
+  const { menu, menuById, extrasById, location } = useClientData(locationId);
+  const wide = useMediaQuery('(min-width: 900px)');
   const { sort, onlyHighProtein, setSort, setOnlyHighProtein } = useMenuPrefs();
   const addToCart = useCart((state) => state.add);
   const [openItem, setOpenItem] = useState<MenuItem | null>(null);
@@ -83,97 +86,108 @@ function Menu({ locationId }: { locationId: LocationId }) {
   return (
     <div className={styles.page}>
       <ClientHeader locationName={location?.name} />
-      <main className={styles.main} aria-busy={menu.isPending}>
-        <h1 className={styles.title}>
-          Menú
-          {location && <span className={styles.titleLocation}> de {location.name}</span>}
-        </h1>
+      <div className={styles.layout}>
+        <main className={styles.main} aria-busy={menu.isPending}>
+          <h1 className={styles.title}>
+            Menú
+            {location && <span className={styles.titleLocation}> de {location.name}</span>}
+          </h1>
 
-        <div className={styles.controls}>
-          <ChoiceChips
-            legend="Ordenar por"
-            hideLegend
-            options={MENU_SORTS}
-            labels={SORT_LABEL}
-            value={sort}
-            onChange={setSort}
-          />
-          <div className={styles.filter}>
-            <label htmlFor="only-high-protein" className={styles.filterLabel}>
-              Solo {HIGH_PROTEIN_G} g o más
-              <span className={styles.filterHint}>de proteína, con o sin scoop</span>
-            </label>
-            <Switch
-              id="only-high-protein"
-              checked={onlyHighProtein}
-              onCheckedChange={setOnlyHighProtein}
+          <div className={styles.controls}>
+            <ChoiceChips
+              legend="Ordenar por"
+              hideLegend
+              options={MENU_SORTS}
+              labels={SORT_LABEL}
+              value={sort}
+              onChange={setSort}
             />
+            <div className={styles.filter}>
+              <label htmlFor="only-high-protein" className={styles.filterLabel}>
+                Solo {HIGH_PROTEIN_G} g o más
+                <span className={styles.filterHint}>de proteína, con o sin scoop</span>
+              </label>
+              <Switch
+                id="only-high-protein"
+                checked={onlyHighProtein}
+                onCheckedChange={setOnlyHighProtein}
+              />
+            </div>
           </div>
-        </div>
 
-        {menu.isPending ? (
-          <MenuSkeleton />
-        ) : !menu.data ? (
-          <ErrorState
-            title="No pudimos cargar el menú"
-            detail="Revisa tu conexión."
-            onRetry={() => void menu.refetch()}
-            retrying={menu.isFetching}
-          />
-        ) : (
-          <>
-            {menu.isError && (
-              <Notice tone="offline" alert>
-                <p>
-                  <strong>Sin conexión.</strong> El menú puede no estar al día; reintentamos solos.
-                </p>
-              </Notice>
-            )}
+          {menu.isPending ? (
+            <MenuSkeleton />
+          ) : !menu.data ? (
+            <ErrorState
+              title="No pudimos cargar el menú"
+              detail="Revisa tu conexión."
+              onRetry={() => void menu.refetch()}
+              retrying={menu.isFetching}
+            />
+          ) : (
+            <>
+              {menu.isError && (
+                <Notice tone="offline" alert>
+                  <p>
+                    <strong>Sin conexión.</strong> El menú puede no estar al día; reintentamos
+                    solos.
+                  </p>
+                </Notice>
+              )}
 
-            {items.length === 0 && (
-              <div className={styles.empty}>
-                <p className={styles.emptyTitle}>Nada llega a {HIGH_PROTEIN_G} g aquí</p>
-                <button
-                  type="button"
-                  className={styles.link}
-                  onClick={() => setOnlyHighProtein(false)}
-                >
-                  Ver todo el menú
-                </button>
-              </div>
-            )}
-
-            {sort === 'categoria' ? (
-              <>
-                {sections.length > 1 && <CategoryNav labels={sections.map((s) => s.label)} />}
-                {sections.map((section, index) => (
-                  <section
-                    key={section.category}
-                    className={styles.section}
-                    aria-labelledby={`section-${index}`}
+              {items.length === 0 && (
+                <div className={styles.empty}>
+                  <p className={styles.emptyTitle}>Nada llega a {HIGH_PROTEIN_G} g aquí</p>
+                  <button
+                    type="button"
+                    className={styles.link}
+                    onClick={() => setOnlyHighProtein(false)}
                   >
-                    <h2 id={`section-${index}`} className={styles.sectionTitle} tabIndex={-1}>
-                      {section.label}
-                      <span className={styles.sectionMeta}>
-                        {section.items.length} ·{' '}
-                        {section.minPrice === section.maxPrice
-                          ? formatMoney(section.minPrice)
-                          : `${formatMoney(section.minPrice)}–${formatMoney(section.maxPrice)}`}
-                      </span>
-                    </h2>
-                    <ul className={styles.list}>{section.items.map(row)}</ul>
-                  </section>
-                ))}
-              </>
-            ) : (
-              <ul className={styles.list} aria-label={`Menú ordenado por ${SORT_LABEL[sort]}`}>
-                {items.map(row)}
-              </ul>
-            )}
-            <p className={styles.legend}>Valores aproximados por porción.</p>
-          </>
-        )}
-      </main>
+                    Ver todo el menú
+                  </button>
+                </div>
+              )}
+
+              {sort === 'categoria' ? (
+                <>
+                  {sections.length > 1 && <CategoryNav labels={sections.map((s) => s.label)} />}
+                  {sections.map((section, index) => (
+                    <section
+                      key={section.category}
+                      className={styles.section}
+                      aria-labelledby={`section-${index}`}
+                    >
+                      <h2 id={`section-${index}`} className={styles.sectionTitle} tabIndex={-1}>
+                        {section.label}
+                        <span className={styles.sectionMeta}>
+                          {section.items.length} ·{' '}
+                          {section.minPrice === section.maxPrice
+                            ? formatMoney(section.minPrice)
+                            : `${formatMoney(section.minPrice)}–${formatMoney(section.maxPrice)}`}
+                        </span>
+                      </h2>
+                      <ul className={styles.list}>{section.items.map(row)}</ul>
+                    </section>
+                  ))}
+                </>
+              ) : (
+                <ul className={styles.list} aria-label={`Menú ordenado por ${SORT_LABEL[sort]}`}>
+                  {items.map(row)}
+                </ul>
+              )}
+              <p className={styles.legend}>Valores aproximados por porción.</p>
+            </>
+          )}
+        </main>
+        <Cart
+          wide={wide}
+          locationId={locationId}
+          locationName={location?.name ?? 'tu sucursal'}
+          menu={menu.data}
+          menuById={menuById}
+          extrasById={extrasById}
+        />
+      </div>
 
       {liveItem && (
         <ProductSheet

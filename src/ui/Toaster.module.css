@@ -6,7 +6,8 @@
   display: flex;
   justify-content: center;
   padding: var(--space-4);
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  /* --toast-offset: set by a fixed bottom bar (the cart) so toasts never cover it. */
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom) + var(--toast-offset, 0px));
   pointer-events: none;
 }
 

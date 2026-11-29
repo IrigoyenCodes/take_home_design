@@ -1,0 +1,160 @@
+.lines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.lineTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lineName {
+  margin: 0;
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+.scoop {
+  color: var(--color-accent);
+}
+
+.linePrice {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.lineMeta {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.protein {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+}
+
+.lineActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 0;
+  border-radius: var(--radius-md);
+  font-size: var(--size-icon);
+  color: var(--color-ink-muted);
+  background: transparent;
+}
+
+.remove:hover {
+  color: var(--color-ink);
+  background: var(--color-surface-2);
+}
+
+/* Sold out in the cart: the name is struck, the reason and the way out are right there. */
+.line[data-issue] .lineName {
+  color: var(--color-ink-muted);
+  text-decoration: line-through;
+}
+
+.issue {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.issueText {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+
+.issueText svg {
+  flex: none;
+  margin-top: var(--space-1);
+}
+
+.issueActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.totals {
+  display: grid;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+}
+
+.totals p {
+  margin: 0;
+}
+
+.totalsLabel {
+  font-size: var(--text-14);
+  font-weight: var(--weight-semibold);
+}
+
+.totalsProtein {
+  font-family: var(--font-mono);
+  font-size: var(--text-40);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-snug);
+  color: var(--color-accent);
+}
+
+.totalsUnit {
+  font-family: var(--font-sans);
+  font-size: var(--text-16);
+  color: var(--color-ink);
+}
+
+.totalsRest {
+  font-family: var(--font-mono);
+  font-size: var(--text-14);
+  color: var(--color-ink-muted);
+}
+
+.submit {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.blocked,
+.submitError {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+
+.blocked {
+  color: var(--color-ink-muted);
+}
