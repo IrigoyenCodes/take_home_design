@@ -1,0 +1,124 @@
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-6);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-16);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-body);
+  color: var(--color-bg);
+  background: var(--color-ink);
+}
+
+/* ≥ 900 px · three columns, each scrolls on its own under a fixed header. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(var(--width-column-min), 1fr));
+  gap: var(--space-4);
+  height: 100%;
+  min-height: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+}
+
+.columnTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  font-size: var(--text-20);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tight);
+}
+
+.columnBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-3) calc(var(--target-barra) + var(--space-7));
+}
+
+/* < 900 px · tabs stuck under the header. */
+.tabs {
+  display: grid;
+}
+
+.tabList {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  background: var(--color-bg);
+}
+
+.tab {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--target-barra);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-ink-muted);
+  background: var(--color-surface);
+  font-size: var(--text-16);
+  font-weight: var(--weight-bold);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.tabMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tab .count {
+  color: var(--color-ink);
+  background: var(--color-surface-2);
+}
+
+.tab[data-state='active'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.tab[data-state='active'] .count {
+  color: var(--color-accent);
+  background: var(--color-on-accent);
+}
+
+.tabAlert {
+  font-size: var(--size-icon);
+  color: var(--color-overdue);
+}
+
+.tab[data-state='active'] .tabAlert {
+  color: inherit;
+}
+
+.panel {
+  padding: var(--space-2) 0 calc(var(--target-barra) + var(--space-7));
+}
+
+.panel:focus-visible {
+  outline-offset: var(--space-1);
+}

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { MutateOptions } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { resolveCart, toOrderItems } from '../domain/cart';
 import type { ResolvedLine } from '../domain/cart';
@@ -87,7 +88,11 @@ export function useSetOrderStatus() {
 
   const { mutate } = mutation;
   const setStatus = useCallback(
-    (id: number, status: OrderStatus) => mutate({ id, status, at: new Date().toISOString() }),
+    (
+      id: number,
+      status: OrderStatus,
+      options?: MutateOptions<Order, Error, StatusVars, StatusContext>,
+    ) => mutate({ id, status, at: new Date().toISOString() }, options),
     [mutate],
   );
 

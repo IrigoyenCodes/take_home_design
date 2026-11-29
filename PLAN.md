@@ -538,13 +538,14 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 ### F3 · Barra (14:00–16:45)
 
-- [ ] Layout + columnas + ticket (60 min)
-- [ ] Timer, urgencia, badge "Nuevo" (20 min)
-- [ ] Avanzar / regresar + toast de deshacer + ⌘Z + "Recuperar último" (35 min)
-- [ ] Panel de disponibilidad (25 min)
-- [ ] Estados: carga, vacío, error, offline (20 min)
-- [ ] Tabs para < 900 px (25 min)
-- ✔ Checkpoint: avanzar y deshacer sin modal; marcar el açaí bowl agotado.
+- [x] Layout + columnas + ticket (60 min)
+- [x] Timer, urgencia, badge "Nuevo" (20 min)
+- [x] Avanzar / regresar + toast de deshacer + ⌘Z + "Recuperar último" (35 min)
+- [x] Panel de disponibilidad (25 min)
+- [x] Estados: carga, vacío, error, offline (20 min)
+- [x] Tabs para < 900 px (25 min)
+- [x] Extras: tira "Por preparar", Wake Lock, notas de alergia resaltadas, aviso de atrasados en la pestaña oculta, guardia contra doble toque (300 ms)
+- ✔ Checkpoint: avanzar y deshacer sin modal; marcar el açaí bowl agotado. Verificado en Playwright a 375 y 1280 (avanzar, ⌘Z, regresar desde ⋯, deshacer desde el toast con la hoja abierta, sucursal sin cocina, `?falla`, polling caído).
 
 ### F4 · Cliente (16:45–19:45)
 

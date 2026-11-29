@@ -1,4 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { MutateOptions } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { withSoldOut } from '../domain/locations';
 import type { LocationId, MenuItem } from '../domain/types';
@@ -68,8 +69,12 @@ export function useSetSoldOut() {
 
   const { mutate } = mutation;
   const setSoldOut = useCallback(
-    (menuId: number, locationId: LocationId, soldOut: boolean) =>
-      mutate({ menuId, locationId, soldOut }),
+    (
+      menuId: number,
+      locationId: LocationId,
+      soldOut: boolean,
+      options?: MutateOptions<MenuItem, Error, SoldOutVars, SoldOutContext>,
+    ) => mutate({ menuId, locationId, soldOut }, options),
     [mutate],
   );
 

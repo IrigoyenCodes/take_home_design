@@ -1,0 +1,61 @@
+/* Mobile first: the page scrolls, tabs stick to the top. */
+.screen {
+  min-height: 100dvh;
+}
+
+.main {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) env(safe-area-inset-bottom);
+}
+
+.stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-bg);
+  background: var(--color-late);
+}
+
+.staleIcon {
+  font-size: var(--size-icon);
+}
+
+.staleTitle {
+  margin: 0;
+  font-weight: var(--weight-heavy);
+}
+
+.staleAge {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ≥ 900 px: fixed header, three columns that scroll on their own. */
+@media (min-width: 900px) {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: var(--space-4) var(--space-5) 0;
+  }
+
+  /* The board (always last) takes the remaining height, with or without the banner. */
+  .main > :last-child {
+    flex: 1;
+    min-height: 0;
+  }
+}

@@ -8,6 +8,7 @@ const status = (orderId: number): UndoAction => ({
   from: 'recibido',
   to: 'preparando',
   label: `#${orderId} pasó a Preparando`,
+  undoneLabel: `#${orderId} volvió a Recibido`,
 });
 
 describe('undo stack', () => {
@@ -24,5 +25,16 @@ describe('undo stack', () => {
     expect(pop()).toMatchObject({ orderId: 102 });
     expect(pop()).toMatchObject({ orderId: 101 });
     expect(pop()).toBeUndefined();
+  });
+
+  it('the toast undoes its own action once, even if others came after it', () => {
+    const { push, remove, clear } = useUndoStore.getState();
+    clear();
+    const first = status(101);
+    push(first);
+    push(status(102));
+    expect(remove(first)).toBe(true);
+    expect(remove(first)).toBe(false);
+    expect(useUndoStore.getState().stack).toMatchObject([{ orderId: 102 }]);
   });
 });

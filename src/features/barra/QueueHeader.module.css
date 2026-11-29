@@ -1,0 +1,174 @@
+.header {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.brandRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: inherit;
+}
+
+.brandSuffix {
+  font-size: var(--text-20);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.brandSuffix::before {
+  content: '· ';
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-14);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}
+
+.live svg {
+  font-size: var(--text-16);
+}
+
+.live[data-failing] {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-heavy);
+  color: var(--color-late);
+}
+
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-ready);
+  animation: breathe calc(var(--dur-slow) * 6) var(--ease-out) infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.location {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.undo {
+  order: 1;
+}
+
+.wake {
+  order: 2;
+}
+
+.availability {
+  flex: 1 1 100%;
+  order: 3;
+}
+
+.select {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--text-16);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+
+/* Mobile: undo is icon-only (its name stays for screen readers); the key hint needs a keyboard. */
+.undoText,
+.kbd,
+.wakeText {
+  display: none;
+}
+
+.kbd {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  color: var(--color-ink-muted);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+
+.wake[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+@media (min-width: 900px) {
+  .header {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .brandRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .controls {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  .location,
+  .availability {
+    flex: 0 1 auto;
+  }
+
+  .undo,
+  .wake,
+  .availability {
+    order: 0;
+  }
+
+  .undoText,
+  .wakeText {
+    display: inline;
+  }
+
+  .kbd {
+    display: inline-block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
