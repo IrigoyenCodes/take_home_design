@@ -34,7 +34,8 @@ Prohibido: MUI, shadcn sin personalizar, Tailwind, cualquier kit con diseño pro
 ## Arquitectura
 
 - `src/domain/`: lógica pura y testeable (tipos, flujo de estados, urgencia, reconciliación del carrito). Sin React.
-- `src/queries/`: hooks de TanStack Query, query keys, mutaciones y la pila de deshacer.
+- `src/queries/`: hooks de TanStack Query, query keys, mutaciones y la pila de deshacer. Las transformaciones optimistas puras viven en `queries/cache.ts`.
+- `src/stores/`: estado local con Zustand + persist (carrito y perfil con favoritos). Sin lógica de negocio: delegan en `domain/`.
 - `src/ui/`: componentes del sistema de diseño, sin lógica de negocio.
 - `src/features/cliente/` y `src/features/barra/`: pantallas y componentes de cada vista.
 

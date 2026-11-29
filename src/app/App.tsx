@@ -1,9 +1,13 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { QueueScreen } from '../features/barra/QueueScreen';
 import { HomeScreen } from '../features/cliente/HomeScreen';
 import { TrackingScreen } from '../features/cliente/TrackingScreen';
+import { createQueryClient } from '../queries/client';
 import { NotFoundScreen } from './NotFoundScreen';
+
+const queryClient = createQueryClient();
 
 const router = createBrowserRouter([
   { path: '/', element: <HomeScreen /> },
@@ -13,5 +17,9 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
 }

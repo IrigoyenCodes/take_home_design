@@ -17,7 +17,7 @@ export function RoutePlaceholder({ title, children }: RoutePlaceholderProps) {
       </header>
       <main className={styles.main}>
         <h1 className={styles.title}>{title}</h1>
-        <p className={styles.description}>{children}</p>
+        <div className={styles.description}>{children}</div>
       </main>
       <nav aria-label="Pantallas" className={styles.nav}>
         <ul role="list" className={styles.links}>

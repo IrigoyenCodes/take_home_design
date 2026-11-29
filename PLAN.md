@@ -74,9 +74,10 @@ mock/db.json           ← generado por el seed, en .gitignore
 scripts/seed.mjs
 src/
   styles/   tokens.css · reset.css · global.css
-  lib/      api.ts · format.ts · useNow.ts · storage.ts
-  domain/   types.ts · status.ts · urgency.ts · cart.ts · nutrition.ts · locations.ts · recommend.ts · favorites.ts (+ *.test.ts)
-  queries/  menu.ts · orders.ts · locations.ts · undo.ts
+  lib/      api.ts · format.ts · useNow.ts
+  domain/   types.ts · status.ts · urgency.ts · queue.ts · cart.ts · nutrition.ts · locations.ts · recommend.ts · favorites.ts (+ *.test.ts)
+  queries/  keys.ts · client.ts · cache.ts · catalog.ts · menu.ts · orders.ts · undo.ts
+  stores/   cart.ts · profile.ts (Zustand + persist)
   ui/       Button · Stepper · Chip · Badge · Sheet · Toast · Switch · Skeleton
             Money · Timer · LiveRegion · EmptyState · ErrorState · Wordmark
   features/cliente/  MenuScreen · MenuRow · ProductSheet · CartBar · CartPanel
@@ -529,10 +530,10 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 ### F2 · Datos (11:45–13:00)
 
-- [ ] `types.ts`, `api.ts` (+ `?falla`), `useNow`
-- [ ] Queries y mutaciones (estado, agotado, crear pedido) con rollback por ítem
-- [ ] Pila de deshacer, store del carrito y perfil (persist)
-- [ ] `status.ts`, `urgency.ts`, `cart.ts` + tests en Vitest
+- [x] `types.ts`, `api.ts` (+ `?falla` y `?falla=menu`), `useNow`
+- [x] Queries y mutaciones (estado, agotado por sucursal, crear pedido) con rollback por ítem; el polling se pausa con mutaciones en vuelo y el seguimiento deja de consultar un 404
+- [x] Pila de deshacer, store del carrito y perfil con favoritos (persist)
+- [x] `status.ts`, `urgency.ts`, `queue.ts`, `cart.ts`, `nutrition.ts`, `locations.ts`, `recommend.ts`, `favorites.ts` + 59 pruebas en Vitest
 - ✔ Checkpoint: tests verdes; el polling se ve en devtools.
 
 ### F3 · Barra (14:00–16:45)
