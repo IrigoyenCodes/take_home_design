@@ -31,7 +31,7 @@ Plan de implementación del take-home de Design Engineer. Se trabaja por fases (
 - README ≤ 15 líneas y AI.md.
 
 **P1 — diferenciadores**
-- "Lo de siempre" y pill de pedido activo.
+- **Inicio con tu cuenta y favoritos** (boceto 4): pedir un favorito en 2 toques, editarlo antes de pedir o "Pedir algo nuevo"; guardar como favorito desde el seguimiento. Pill de pedido activo.
 - ⌘Z / "Recuperar último" (pila de deshacer).
 - Tira "All day", badge "Nuevo", ticket con aviso "Tiene agotado".
 - Posición en cola y momento "Listo" en seguimiento.
@@ -72,12 +72,13 @@ scripts/seed.mjs
 src/
   styles/   tokens.css · reset.css · global.css
   lib/      api.ts · format.ts · useNow.ts · storage.ts
-  domain/   types.ts · status.ts · urgency.ts · cart.ts · nutrition.ts · locations.ts · recommend.ts (+ *.test.ts)
+  domain/   types.ts · status.ts · urgency.ts · cart.ts · nutrition.ts · locations.ts · recommend.ts · favorites.ts (+ *.test.ts)
   queries/  menu.ts · orders.ts · locations.ts · undo.ts
   ui/       Button · Stepper · Chip · Badge · Sheet · Toast · Switch · Skeleton
             Money · Timer · LiveRegion · EmptyState · ErrorState · Wordmark
   features/cliente/  MenuScreen · MenuRow · ProductSheet · CartBar · CartPanel
-                     LoDeSiempre · ActiveOrderPill · TrackingScreen · StatusSteps
+                     HomeScreen · FavoriteCard · FavoriteSheet · EditFavorite · SaveFavoriteSheet
+                     ActiveOrderPill · TrackingScreen · StatusSteps · Granito · TrainingQuiz
                      SortTabs · NutritionTable · ScoopSwitch · LocationPicker · LocationMap
   features/barra/    QueueScreen · QueueColumn · OrderTicket · AllDayStrip
                      AvailabilityPanel · LiveIndicator
@@ -157,6 +158,13 @@ interface MenuItem {
   locations: LocationId[]; soldOutAt: LocationId[]; // reemplaza al booleano soldOut del brief
 }
 interface Extra { id: 'scoop'; name: string; price: number; nutrition: Nutrition }
+// Local, en el dispositivo (Zustand persist). Sin login: el brief lo deja fuera.
+interface Favorite { id: string; name: string; items: OrderItem[]; timesOrdered: number }
+interface Profile {
+  name: string; locationId: LocationId;
+  today?: { training: 'pierna' | 'torso' | 'brazos' | 'cardio' | 'pre' | 'descanso'; proteinMin: number };
+  favorites: Favorite[];
+}
 
 type OrderStatus = 'recibido' | 'preparando' | 'listo' | 'entregado'; // "entregado" = supuesto nuestro
 interface OrderItem { menuId: number; qty: number; notes: string; extras?: Extra['id'][] }
@@ -327,11 +335,17 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 ## 9. Cliente — especificación
 
 **375 px**
-- **Arriba:** wordmark + pill "Tu pedido #104 · Preparando →" si hay uno activo (localStorage).
-- **Lo de siempre:** resumen + total + **"Repetir"**.
-  - Repetir (1 toque) → hoja de revisión → "Pedir · $124" (2 toques).
-  - Si algo de ese pedido está agotado, la tarjeta lo dice antes de tocarla.
-  - Primera visita: estado vacío que enseña la función ("Cuando pidas, aquí queda tu de siempre").
+- **Inicio = tu cuenta (boceto 4 del lienzo).** Es lo primero que se ve, antes del menú:
+  - Arriba: inicial + "Hola, Mariana" · "Recoges en Roma Norte ▾" · botón "Tu cuenta". Pill "Tu pedido #104 · Preparando →" si hay uno activo.
+  - Tarjeta "Hoy: pierna · 30 g o más · Cambiar" con Granito chiquito.
+  - **Tus favoritos**: tarjetas con nombre ("Post-pierna"), líneas, proteína y kcal, y dos acciones: **Editar** y **Pedir · $157**. El que más pides (`timesOrdered`) va primero, con borde cobalto y la etiqueta "El que más pides".
+  - Si algo de un favorito se acabó o no existe en tu sucursal, la tarjeta lo dice antes de tocarla.
+  - Botón fijo abajo: **"Pedir algo nuevo →"** (al menú "para ti").
+- **Pedir un favorito:** toque 1 en "Pedir" → hoja con líneas, suma de proteína, sucursal y nombre → toque 2 "Pedir · $157". Antes del POST se revisa el menú.
+- **Editar:** nombre del favorito, steppers, switch de scoop por bebida, "+ Agregar del menú" y la suma en vivo ("50 g → 82 g"). "Pedir" usa los cambios solo esta vez; "Guardar" los deja en el favorito.
+- **Guardar como favorito:** hoja en el seguimiento ("¿Lo guardamos como favorito?") con nombre sugerido por lo que entrenaste hoy.
+- **Primera vez:** cuestionario con Granito + "¿Cómo te llamas?" → inicio con vacío "Aquí van a vivir tus favoritos. Pide algo y guárdalo con un nombre, como “Post-pierna”."
+- **Cuenta sin contraseña:** vive en el dispositivo (supuesto para el README: si cambias de celular, empiezas de cero).
 - **Chips de categoría** fijos, con scroll a sección.
 - **Filas del menú:** nombre (máx. 2 líneas) · precio en mono · botón "+" de 44 px que **agrega sin abrir nada** (1 toque, con bump en el carrito).
   - Tocar la fila abre la hoja de producto: stepper de cantidad, nota (máx. 120 con contador), "Agregar · $124".

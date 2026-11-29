@@ -16,7 +16,7 @@ https://claude.ai/artifact/429K4taZpSu1s1PjqLtqzF
 2. **Café con proteína:** referencias de apps con macros (sweetgreen, MacrosFirst, MyFitnessPal), reglas para mostrar números y modelo de datos.
 3. **Personas:** Mariana (cliente, sale del gym, 375 px, una mano) y Rocío (barra, tablet a 1 m).
 4. **User flow:** cliente y barra. Versión en Mermaid en [`flows.md`](flows.md).
-5. **Bocetos:** 1 · menú por sucursal y 2 · menú con proteína (375 px).
+5. **Bocetos (375 px):** 1 · menú por sucursal · 2 · menú con proteína · 3 · cuestionario post-gym (v1 y v2 con Granito, jugable) · 4 · tu cuenta y favoritos.
 
 ## Fuentes de la investigación (noviembre 2026)
 
