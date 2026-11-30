@@ -1,4 +1,4 @@
-import type { Category, LocationId, MenuItem } from './types';
+import type { ArtKind, Category, LocationId, MenuItem } from './types';
 import { isSoldAt, isSoldOutAt } from './locations';
 
 /** Menu sections in the order the customer sees them. "panadería" is shown as "Antojos". */
@@ -48,3 +48,15 @@ export function availabilitySections(
 export function soldOutCount(menu: readonly MenuItem[], locationId: LocationId): number {
   return menu.filter((item) => isSoldAt(item, locationId) && isSoldOutAt(item, locationId)).length;
 }
+
+/** Default drawing per category, for items that come without `art`. */
+const CATEGORY_ART: Record<Category, ArtKind> = {
+  café: 'cup',
+  té: 'matcha',
+  licuados: 'smoothie',
+  bowls: 'bowl',
+  panadería: 'croissant',
+};
+
+export const artFor = (item: Pick<MenuItem, 'art' | 'category'>): ArtKind =>
+  item.art ?? CATEGORY_ART[item.category];

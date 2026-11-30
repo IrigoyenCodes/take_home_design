@@ -1,11 +1,14 @@
+import { AnimatePresence, motion } from 'motion/react';
 import { useId, useState } from 'react';
-import { CATEGORY_LABEL } from '../../domain/categories';
+import { artFor, CATEGORY_LABEL } from '../../domain/categories';
 import { unitNutrition, unitPrice } from '../../domain/nutrition';
 import type { CartLine, ExtrasById, MenuItem } from '../../domain/types';
 import { formatGrams, formatMoney } from '../../lib/format';
 import { announce } from '../../ui/announce';
 import { Button } from '../../ui/Button';
 import { TextAreaField } from '../../ui/Field';
+import { IconSoldOut } from '../../ui/icons';
+import { ProductArt } from '../../ui/ProductArt';
 import { Sheet } from '../../ui/Sheet';
 import { Stepper } from '../../ui/Stepper';
 import { Switch } from '../../ui/Switch';
@@ -73,6 +76,42 @@ export function ProductSheet({
       }
     >
       <div className={styles.body}>
+        {/* The drawing of the product: decorative, the title and the table say it all. */}
+        <div className={styles.hero} data-sold-out={soldOut || undefined}>
+          <motion.div
+            className={styles.heroArt}
+            initial={{ opacity: 0, scale: 0.9, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: 'spring', bounce: 0.35 }}
+          >
+            <ProductArt art={artFor(item)} />
+          </motion.div>
+          {!soldOut && (
+            <p className={styles.heroProtein} aria-hidden="true">
+              <strong>{formatGrams(nutrition.protein)}</strong> proteína
+            </p>
+          )}
+          <AnimatePresence>
+            {scoop && (
+              <motion.span
+                className={styles.scoopChip}
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+              >
+                + scoop
+              </motion.span>
+            )}
+          </AnimatePresence>
+          {soldOut && (
+            <span className={styles.soldOut}>
+              <IconSoldOut />
+              Se acabó por hoy
+            </span>
+          )}
+        </div>
+
         {scoopExtra && (
           <div className={styles.scoop} data-on={scoop || undefined}>
             <label htmlFor={scoopId} className={styles.scoopLabel}>

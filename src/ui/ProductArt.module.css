@@ -1,0 +1,112 @@
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Fills */
+.body,
+.bodyStroke {
+  fill: var(--granito-body);
+}
+
+.cream,
+.creamStroke {
+  fill: var(--granito-cream);
+}
+
+.ink,
+.inkStroke {
+  fill: var(--granito-ink);
+}
+
+.light,
+.lightStroke {
+  fill: var(--granito-blush);
+}
+
+.glass {
+  fill: var(--granito-cream);
+}
+
+.ice {
+  fill: var(--granito-cream);
+  opacity: 0.7;
+}
+
+/* Outlines: ink, rounded, the same weight everywhere. */
+.bodyStroke,
+.creamStroke,
+.inkStroke,
+.lightStroke,
+.outline {
+  stroke: var(--granito-ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.outline {
+  fill: none;
+}
+
+.handle,
+.cinnamon,
+.straw,
+.steam,
+.creamLine,
+.crema,
+.slice,
+.oats,
+.shine {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.handle {
+  stroke: var(--granito-ink);
+  stroke-width: 9;
+}
+
+.cinnamon {
+  stroke: var(--granito-ink);
+  stroke-width: 9;
+}
+
+.straw {
+  stroke: var(--granito-ink);
+  stroke-width: 7;
+}
+
+.steam {
+  stroke: var(--granito-ink);
+  stroke-width: 3;
+  opacity: 0.35;
+}
+
+.creamLine,
+.crema {
+  stroke: var(--granito-cream);
+  stroke-width: 3;
+}
+
+.slice {
+  stroke: var(--granito-ink);
+  stroke-width: 2;
+}
+
+.oats {
+  stroke: var(--granito-ink);
+  stroke-width: 3;
+}
+
+.shine {
+  stroke: var(--granito-cream);
+  stroke-width: 5;
+  opacity: 0.5;
+}
+
+.shadow {
+  fill: var(--granito-ink);
+  opacity: 0.1;
+}

@@ -5,6 +5,23 @@ export type LocationId = 'roma' | 'coyoacan' | 'polanco';
 export type ExtraId = 'scoop';
 export type OrderStatus = 'recibido' | 'preparando' | 'listo' | 'entregado';
 
+/** Which illustration draws the product (src/ui/ProductArt.tsx). */
+export type ArtKind =
+  | 'cup'
+  | 'espresso'
+  | 'mug'
+  | 'jarrito'
+  | 'iced'
+  | 'matcha'
+  | 'shaker'
+  | 'smoothie'
+  | 'bowl'
+  | 'jar'
+  | 'yogurt'
+  | 'acai'
+  | 'croissant'
+  | 'concha';
+
 /** Per serving, in grams (kcal for energy). Example values, not real nutrition facts. */
 export interface Nutrition {
   kcal: number;
@@ -42,6 +59,8 @@ export interface MenuItem {
   locations: LocationId[];
   /** Branches where it ran out today. Replaces the brief's global `soldOut` flag. */
   soldOutAt: LocationId[];
+  /** Illustration. Optional: without it, the category's default drawing is used. */
+  art?: ArtKind;
 }
 
 export interface OrderItem {
