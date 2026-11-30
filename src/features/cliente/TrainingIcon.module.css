@@ -1,0 +1,40 @@
+.icon {
+  display: block;
+  width: var(--target-cta);
+  height: var(--target-cta);
+}
+
+.disc {
+  fill: var(--color-accent-soft);
+}
+
+.fill {
+  fill: var(--color-accent);
+}
+
+.ink {
+  fill: var(--color-ink);
+}
+
+.line,
+.outline,
+.cream {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line {
+  stroke: var(--color-ink);
+  stroke-width: 4;
+}
+
+.outline {
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+
+.cream {
+  stroke: var(--color-bg);
+  stroke-width: 3;
+}

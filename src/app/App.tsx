@@ -7,6 +7,7 @@ import { FavoriteEditScreen } from '../features/cliente/FavoriteEditScreen';
 import { HomeScreen } from '../features/cliente/HomeScreen';
 import { LocationScreen } from '../features/cliente/LocationScreen';
 import { MenuScreen } from '../features/cliente/MenuScreen';
+import { QuizScreen } from '../features/cliente/QuizScreen';
 import { TrackingScreen } from '../features/cliente/TrackingScreen';
 import { motionTokens } from '../lib/motion';
 import { createQueryClient } from '../queries/client';
@@ -20,6 +21,7 @@ const router = createBrowserRouter([
   { path: '/', element: <HomeScreen /> },
   { path: '/menu', element: <MenuScreen /> },
   { path: '/sucursal', element: <LocationScreen /> },
+  { path: '/hoy', element: <QuizScreen /> },
   { path: '/favoritos/:id', element: <FavoriteEditScreen /> },
   { path: '/pedido/:id', element: <TrackingScreen /> },
   { path: '/barra', element: <QueueScreen /> },

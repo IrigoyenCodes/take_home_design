@@ -1,27 +1,19 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { resolveCart } from '../../domain/cart';
 import type { ResolvedLine } from '../../domain/cart';
-import { sortByDistance } from '../../domain/locations';
 import { branchNote } from '../../domain/menu';
 import type { LocationId } from '../../domain/types';
-import { formatDistance, formatMoney } from '../../lib/format';
+import { formatMoney } from '../../lib/format';
 import { safeNext } from '../../lib/safeNext';
-import { useOnline } from '../../lib/useOnline';
 import { useCart } from '../../stores/cart';
 import { useProfile } from '../../stores/profile';
 import { Button } from '../../ui/Button';
-import { ErrorState } from '../../ui/ErrorState';
-import { IconLocate } from '../../ui/icons';
 import { Sheet } from '../../ui/Sheet';
-import { Skeleton } from '../../ui/Skeleton';
+import { BranchPicker } from './BranchPicker';
 import { ClientHeader } from './ClientHeader';
 import { useClientData } from './useClientData';
 import styles from './LocationScreen.module.css';
-
-const BranchMap = lazy(() => import('./BranchMap'));
-
-type Geo = { state: 'idle' | 'busy' | 'denied' } | { state: 'ok'; lat: number; lng: number };
 
 interface PendingSwitch {
   id: LocationId;
@@ -42,30 +34,12 @@ export function LocationScreen() {
   const { locations, menu, menuById, extrasById } = useClientData(current);
   const cartLines = useCart((state) => state.lines);
   const removeFromCart = useCart((state) => state.remove);
-  const online = useOnline();
   const [picked, setPicked] = useState<LocationId | null>(current);
-  const [geo, setGeo] = useState<Geo>({ state: 'idle' });
   const [pending, setPending] = useState<PendingSwitch | null>(null);
 
-  const list = useMemo(() => {
-    const all = locations.data ?? [];
-    return geo.state === 'ok'
-      ? sortByDistance(all, geo)
-      : all.map((l) => ({ ...l, distanceKm: undefined as number | undefined }));
-  }, [locations.data, geo]);
-
-  const selectedId = picked ?? list[0]?.id ?? null;
-  const selected = list.find((l) => l.id === selectedId);
-
-  const locate = () => {
-    if (!('geolocation' in navigator)) return setGeo({ state: 'denied' });
-    setGeo({ state: 'busy' });
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => setGeo({ state: 'ok', lat: coords.latitude, lng: coords.longitude }),
-      () => setGeo({ state: 'denied' }),
-      { timeout: 8000, maximumAge: 60_000 },
-    );
-  };
+  const all = locations.data ?? [];
+  const selectedId = picked ?? all[0]?.id ?? null;
+  const selected = all.find((l) => l.id === selectedId);
 
   const go = (id: LocationId, remove: ResolvedLine[] = []) => {
     for (const line of remove) removeFromCart(line.key);
@@ -86,8 +60,8 @@ export function LocationScreen() {
     go(selectedId);
   };
 
-  const pendingName = list.find((l) => l.id === pending?.id)?.name ?? '';
-  const currentName = list.find((l) => l.id === current)?.name ?? 'tu sucursal';
+  const pendingName = all.find((l) => l.id === pending?.id)?.name ?? '';
+  const currentName = all.find((l) => l.id === current)?.name ?? 'tu sucursal';
   const onlyDrinks =
     pending && menu.data ? branchNote(menu.data, pending.id) === 'solo bebidas' : false;
 
@@ -97,73 +71,7 @@ export function LocationScreen() {
       <main className={styles.main}>
         <h1 className={styles.title}>¿Dónde recoges?</h1>
 
-        {online && locations.data && (
-          <Suspense fallback={<Skeleton height="var(--height-map)" radius="md" />}>
-            <BranchMap
-              locations={locations.data}
-              selectedId={selectedId}
-              onSelect={setPicked}
-              here={geo.state === 'ok' ? geo : null}
-            />
-          </Suspense>
-        )}
-
-        <div className={styles.locate}>
-          <Button block onClick={locate} disabled={geo.state === 'busy'}>
-            <IconLocate />
-            {geo.state === 'busy' ? 'Buscando…' : 'Usar mi ubicación'}
-          </Button>
-          {geo.state === 'denied' && (
-            <p className={styles.geoNote} role="alert">
-              No pudimos ubicarte. Elige tu sucursal de la lista.
-            </p>
-          )}
-        </div>
-
-        {locations.isPending ? (
-          <div className={styles.options}>
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} height="var(--target-cta)" radius="md" />
-            ))}
-          </div>
-        ) : locations.isError ? (
-          <ErrorState
-            title="No pudimos cargar las sucursales"
-            detail="Revisa tu conexión."
-            onRetry={() => void locations.refetch()}
-            retrying={locations.isFetching}
-          />
-        ) : (
-          <fieldset className={styles.options}>
-            <legend className="visually-hidden">Sucursales</legend>
-            {list.map((location) => (
-              <label
-                key={location.id}
-                className={styles.option}
-                data-checked={location.id === selectedId || undefined}
-              >
-                <input
-                  type="radio"
-                  name="sucursal"
-                  className={styles.radio}
-                  value={location.id}
-                  checked={location.id === selectedId}
-                  onChange={() => setPicked(location.id)}
-                />
-                <span className={styles.optionText}>
-                  <span className={styles.optionName}>{location.name}</span>
-                  <span className={styles.optionMeta}>
-                    {location.distanceKm !== undefined &&
-                      `${formatDistance(location.distanceKm)} · `}
-                    hasta {location.closes}
-                    {menu.data && ` · ${branchNote(menu.data, location.id)}`}
-                  </span>
-                  <span className={styles.optionAddress}>{location.address}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-        )}
+        <BranchPicker value={selectedId} onChange={setPicked} />
       </main>
 
       <div className={styles.footer}>

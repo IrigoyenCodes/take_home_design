@@ -120,10 +120,13 @@
   --granito-blush: #8ea2ff;
   --size-granito-chip: 56px; /* tarjeta "Hoy" */
   --size-granito-hero: 180px; /* bienvenida */
-  --size-granito-quiz: 240px; /* cuestionario, paso 2 */
+  --size-granito-quiz: 200px; /* cuestionario, paso 2 */
   --size-card-skeleton: 160px;
   --height-map: 220px; /* mapa de sucursales */
   --size-pin: 28px; /* pin en forma de grano */
+  --height-quiz-stage: 380px; /* paso 2: carril donde sube Granito */
+  --granito-travel: 80px; /* cuánto sube de 10 g a 40 g */
+  --width-for-you: 168px; /* tarjeta de "Para ti" */
 }
 
 /* "¡Listo!" en el seguimiento: toda la pantalla en cobalto, texto blanco (7.7:1). */

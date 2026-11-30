@@ -23,6 +23,7 @@ import { Skeleton } from '../../ui/Skeleton';
 import { Switch } from '../../ui/Switch';
 import { Cart } from './Cart';
 import { ClientHeader } from './ClientHeader';
+import { ForYou } from './ForYou';
 import { MenuRow } from './MenuRow';
 import { ProductSheet } from './ProductSheet';
 import { useClientData } from './useClientData';
@@ -40,6 +41,7 @@ function Menu({ locationId }: { locationId: LocationId }) {
   const wide = useMediaQuery('(min-width: 900px)');
   const { sort, onlyHighProtein, setSort, setOnlyHighProtein } = useMenuPrefs();
   const addToCart = useCart((state) => state.add);
+  const today = useProfile((state) => state.today);
   const [openItem, setOpenItem] = useState<MenuItem | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -92,6 +94,17 @@ function Menu({ locationId }: { locationId: LocationId }) {
             Menú
             {location && <span className={styles.titleLocation}> de {location.name}</span>}
           </h1>
+
+          {today && menu.data && (
+            <ForYou
+              today={today}
+              locationId={locationId}
+              menu={menu.data}
+              menuById={menuById}
+              extrasById={extrasById}
+              onAdd={add}
+            />
+          )}
 
           <div className={styles.controls}>
             <ChoiceChips

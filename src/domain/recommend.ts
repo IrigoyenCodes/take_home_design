@@ -15,6 +15,25 @@ export const TRAINING_LABEL: Record<Training, string> = {
   descanso: 'Descanso',
 };
 
+/** What counts as each one ("sentadilla, peso muerto"), under the label in the quiz. */
+export const TRAINING_HINT: Record<Training, string> = {
+  pierna: 'sentadilla, peso muerto',
+  torso: 'press, remo',
+  brazos: 'bíceps, tríceps',
+  cardio: 'correr, bici',
+  pre: 'pre-entreno',
+  descanso: 'hoy no toca',
+};
+
+export const TRAININGS = [
+  'pierna',
+  'torso',
+  'brazos',
+  'cardio',
+  'pre',
+  'descanso',
+] as const satisfies readonly Training[];
+
 export interface Today {
   training: Training;
   /** Grams of protein the customer wants per order ("30 g o más"). */
