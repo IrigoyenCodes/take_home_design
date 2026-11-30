@@ -5,6 +5,11 @@
   animation: breathe calc(var(--dur-slow) * 5) var(--ease-out) infinite alternate;
 }
 
+.skeleton[data-inline] {
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .skeleton[data-radius='md'] {
   border-radius: var(--radius-md);
 }

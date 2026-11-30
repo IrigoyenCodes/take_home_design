@@ -8,6 +8,7 @@ import {
   TRAINING_LABEL,
   TRAININGS,
 } from '../../domain/recommend';
+import { useDocumentTitle } from '../../app/useDocumentTheme';
 import type { Training } from '../../domain/recommend';
 import type { LocationId } from '../../domain/types';
 import { useLocations } from '../../queries/catalog';
@@ -35,6 +36,9 @@ export function QuizScreen() {
   const [grams, setGrams] = useState(profile.today?.proteinMin ?? 30);
   const [locationId, setLocationId] = useState<LocationId | null>(profile.locationId);
   const heading = useRef<HTMLHeadingElement>(null);
+  useDocumentTitle(
+    `${['¿Qué entrenaste hoy?', '¿Cuánta proteína?', '¿Dónde recoges?'][step]} (${step + 1} de ${STEPS}) · Grano`,
+  );
 
   // Each step moves focus to its question, so screen readers start there.
   useEffect(() => {

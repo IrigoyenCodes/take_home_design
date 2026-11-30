@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { useDocumentTitle } from '../../app/useDocumentTheme';
 import { resolveCart } from '../../domain/cart';
 import type { ResolvedLine } from '../../domain/cart';
 import { branchNote } from '../../domain/menu';
@@ -36,6 +37,7 @@ export function LocationScreen() {
   const removeFromCart = useCart((state) => state.remove);
   const [picked, setPicked] = useState<LocationId | null>(current);
   const [pending, setPending] = useState<PendingSwitch | null>(null);
+  useDocumentTitle('¿Dónde recoges? · Grano');
 
   const all = locations.data ?? [];
   const selectedId = picked ?? all[0]?.id ?? null;

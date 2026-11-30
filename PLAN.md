@@ -559,11 +559,18 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 ### F5 · Pulido (20:30–22:00)
 
-- [ ] Pase de animación (duraciones, reduced motion)
-- [ ] Pase de accesibilidad (teclado, VoiceOver, axe)
-- [ ] Matriz responsive (sección 14) y pase de textos
-- [ ] **Dogfooding en el teléfono real** (`npm run web -- --host`): 5 tareas reales con una mano; anotar y corregir fricciones
-- ✔ Checkpoint: lista de fixes aplicados (material para README y llamada).
+- [x] Limpieza: 404 con Granito, fuera los placeholders del arranque, rutas al día en CLAUDE.md
+- [x] Cada pantalla en su propio chunk: base 159 KB gzip + 4–25 KB por pantalla (antes, 219 KB de una vez); MapLibre solo en el mapa
+- [x] Pase de animación: con "reducir movimiento" no hay temblor, brinco, deslizamiento ni pulso (verificado con `reducedMotion: 'reduce'`)
+- [x] Pase de accesibilidad: axe 0 violaciones en 31 pantallas y estados (375 y 1280); recorrido solo con teclado de pedir y de barra
+- [x] Matriz responsive: sin scroll horizontal a 320 · 390 · 768 · 1024 · 1440 (320 = zoom 200 % a 640); barra con 15 pedidos
+- [ ] **Dogfooding en el teléfono real** (`npm run web -- --host`): 5 tareas reales con una mano (pendiente del dueño del proyecto)
+- ✔ Checkpoint — fixes aplicados:
+  - Al cerrar una hoja, el foco regresa a lo que la abrió (Radix solo lo hace con su Trigger).
+  - En barra, tras "Empezar" el foco sigue al ticket a su nueva columna (no al botón: Enter dos veces no avanza dos veces).
+  - "Recuperar último" y "Pantalla encendida" se quedaban sin nombre accesible en celular (`display: none`); ahora se ocultan solo visualmente y el nombre coincide con el texto visible (WCAG 2.5.3).
+  - Cada pantalla pone su título en la pestaña; el botón fijo de inicio vive dentro de `<main>`.
+  - Mientras carga el menú, los nombres de producto son un skeleton (antes se veía "Producto 1").
 
 ### F6 · Entrega (día siguiente, 8:00–9:15)
 

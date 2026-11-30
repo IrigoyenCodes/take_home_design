@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { useDocumentTitle } from '../../app/useDocumentTheme';
 import { resolveCart } from '../../domain/cart';
 import { mostOrderedId, sortFavorites } from '../../domain/favorites';
 import type { Favorite } from '../../domain/favorites';
@@ -29,6 +30,7 @@ export function HomeScreen() {
 }
 
 function Welcome() {
+  useDocumentTitle('Grano · Pide antes de llegar a barra');
   return (
     <div className={styles.page}>
       <main className={styles.welcome}>
@@ -61,6 +63,7 @@ function Account({ locationId }: { locationId: LocationId }) {
   const sorted = useMemo(() => sortFavorites(favorites), [favorites]);
   const topId = mostOrderedId(favorites);
   const level = today ? granitoLevel(today.proteinMin) : null;
+  useDocumentTitle('Tu cuenta · Grano');
 
   return (
     <div className={styles.page}>
@@ -159,14 +162,13 @@ function Account({ locationId }: { locationId: LocationId }) {
             </div>
           )}
         </section>
+        <div className={styles.footer}>
+          <ButtonLink to="/menu" variant="ink" size="lg" block className={styles.newOrder}>
+            Pedir algo nuevo
+            <IconArrowRight />
+          </ButtonLink>
+        </div>
       </main>
-
-      <div className={styles.footer}>
-        <ButtonLink to="/menu" variant="ink" size="lg" block className={styles.newOrder}>
-          Pedir algo nuevo
-          <IconArrowRight />
-        </ButtonLink>
-      </div>
 
       {ordering && (
         <OrderFavoriteSheet

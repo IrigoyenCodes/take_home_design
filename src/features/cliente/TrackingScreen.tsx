@@ -26,6 +26,14 @@ import styles from './TrackingScreen.module.css';
 export function TrackingScreen() {
   const { id = '' } = useParams();
   const order = useOrder(Number(id));
+  const data = order.data;
+  useDocumentTitle(
+    data?.status === 'listo'
+      ? `¡Listo! #${data.id} · Grano`
+      : data
+        ? `#${data.id} · ${STATUS_LABEL[data.status]} · Grano`
+        : `Pedido #${id} · Grano`,
+  );
   const notFound =
     !Number.isInteger(Number(id)) ||
     Number(id) <= 0 ||
@@ -104,10 +112,6 @@ function Tracking({ order, stale }: { order: Order; stale: boolean }) {
       return item ? [lineNutrition(item, line, extrasById)] : [];
     }),
   ).protein;
-
-  useDocumentTitle(
-    ready ? `¡Listo! #${order.id} · Grano` : `#${order.id} · ${STATUS_LABEL[status]} · Grano`,
-  );
 
   // Status changes are announced and, on "listo", the phone buzzes once (where it can).
   const previous = useRef(status);
@@ -213,7 +217,12 @@ function Tracking({ order, stale }: { order: Order; stale: boolean }) {
             {order.items.map((item, index) => (
               <li key={`${item.menuId}-${index}`}>
                 <span className={styles.qty}>{item.qty}×</span>{' '}
-                {menuById.get(item.menuId)?.name ?? `Producto ${item.menuId}`}
+                {menuById.get(item.menuId)?.name ??
+                  (menuById.size === 0 ? (
+                    <Skeleton width="var(--width-menu)" height="var(--text-16)" inline />
+                  ) : (
+                    'Producto que ya no está'
+                  ))}
                 {item.extras?.includes('scoop') && <span className={styles.scoop}> + scoop</span>}
                 {item.notes && <span className={styles.note}> · “{item.notes}”</span>}
               </li>

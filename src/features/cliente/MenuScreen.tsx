@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Navigate } from 'react-router';
+import { useDocumentTitle } from '../../app/useDocumentTheme';
 import { isSoldOutAt } from '../../domain/locations';
 import {
   HIGH_PROTEIN_G,
@@ -39,6 +40,7 @@ export function MenuScreen() {
 function Menu({ locationId }: { locationId: LocationId }) {
   const { menu, menuById, extrasById, location } = useClientData(locationId);
   const wide = useMediaQuery('(min-width: 900px)');
+  useDocumentTitle(location ? `Menú de ${location.name} · Grano` : 'Menú · Grano');
   const { sort, onlyHighProtein, setSort, setOnlyHighProtein } = useMenuPrefs();
   const addToCart = useCart((state) => state.add);
   const today = useProfile((state) => state.today);

@@ -19,13 +19,12 @@ export function useDocumentTheme(theme: 'barra') {
   }, [theme]);
 }
 
-/** document.title, e.g. "(4) Barra · Grano" so the count shows on the browser tab. */
+/**
+ * document.title, e.g. "(4) Barra · Grano" so the count shows on the browser tab. Every screen
+ * sets its own; nothing is restored on unmount (the next screen sets its title anyway).
+ */
 export function useDocumentTitle(title: string) {
   useEffect(() => {
-    const previous = document.title;
     document.title = title;
-    return () => {
-      document.title = previous;
-    };
   }, [title]);
 }

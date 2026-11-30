@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
+import { useDocumentTitle } from '../../app/useDocumentTheme';
 import { addLine, removeLine, resolveCart, setLineExtras, setLineQty } from '../../domain/cart';
 import type { Favorite } from '../../domain/favorites';
 import { isSoldOutAt, menuAt } from '../../domain/locations';
@@ -58,6 +59,7 @@ function Editor({ favorite, locationId }: { favorite: Favorite; locationId: Loca
   const [name, setName] = useState(favorite.name);
   const [lines, setLines] = useState<CartLine[]>(favorite.items);
   const [addOpen, setAddOpen] = useState(false);
+  useDocumentTitle(`Editar ${favorite.name} · Grano`);
   const checkout = useCheckout({ lines, locationId, menuById, extrasById });
   const { summary } = checkout;
 

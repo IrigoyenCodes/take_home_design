@@ -1,5 +1,5 @@
 import { DropdownMenu } from 'radix-ui';
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { isAllergyNote } from '../../domain/notes';
 import { soldOutInOrder } from '../../domain/queue';
 import { ADVANCE_LABEL, revertLabel } from '../../domain/status';
@@ -18,7 +18,9 @@ import {
   IconSoldOut,
   IconUndo,
 } from '../../ui/icons';
+import { Skeleton } from '../../ui/Skeleton';
 import { Timer } from '../../ui/Timer';
+import { takeFocusRequest } from './focusAfterMove';
 import styles from './OrderTicket.module.css';
 
 interface OrderTicketProps {
@@ -48,9 +50,18 @@ export const OrderTicket = memo(function OrderTicket({
   const advance = ADVANCE_LABEL[order.status];
   const back = revertLabel(order.status);
   const titleId = `ticket-${order.id}`;
+  const article = useRef<HTMLElement>(null);
+
+  // This copy just mounted in the column the order moved to: keep the barista's focus here.
+  useEffect(() => {
+    if (takeFocusRequest(order.id, order.status)) article.current?.focus();
+  }, [order.id, order.status]);
 
   return (
     <article
+      ref={article}
+      id={`order-${order.id}`}
+      tabIndex={-1}
       className={styles.ticket}
       data-urgency={urgency}
       data-status={order.status}
@@ -115,7 +126,12 @@ export const OrderTicket = memo(function OrderTicket({
               <div className={styles.lineBody}>
                 <p className={styles.itemName}>
                   <span className={styles.itemText}>
-                    {menuById.get(item.menuId)?.name ?? `Producto ${item.menuId}`}
+                    {menuById.get(item.menuId)?.name ??
+                      (menuById.size === 0 ? (
+                        <Skeleton width="var(--width-menu)" height="var(--text-20)" inline />
+                      ) : (
+                        'Producto que ya no está'
+                      ))}
                   </span>
                   {item.extras?.includes('scoop') && <span className={styles.scoop}>+ scoop</span>}
                   {gone && (

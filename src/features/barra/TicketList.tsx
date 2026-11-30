@@ -32,7 +32,7 @@ export function TicketList({ status, orders, menuById, onAdvance, onRevert }: Ti
   const now = useNow();
   return (
     <>
-      <ol className={styles.list}>
+      <ol className={styles.list} data-column={status}>
         <AnimatePresence initial={false} mode="popLayout">
           {orders.map((order) => (
             <motion.li

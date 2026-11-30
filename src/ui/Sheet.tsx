@@ -1,4 +1,5 @@
 import { Dialog } from 'radix-ui';
+import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { IconClose } from './icons';
 import styles from './Sheet.module.css';
@@ -38,6 +39,10 @@ export function Sheet({
   wide = 'side',
   children,
 }: SheetProps) {
+  // We open sheets from state, not from a Radix Trigger, so Radix doesn't know where focus came
+  // from. Remember the element that had it and give focus back there on close.
+  const opener = useRef<HTMLElement | null>(null);
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -47,6 +52,14 @@ export function Sheet({
           className={styles.content}
           data-wide={wide}
           onInteractOutside={keepOpenForToasts}
+          onOpenAutoFocus={() => {
+            opener.current =
+              document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (opener.current?.isConnected) opener.current.focus();
+          }}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <header className={styles.header}>

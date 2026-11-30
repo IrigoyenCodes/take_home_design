@@ -6,6 +6,7 @@ import { useSetOrderStatus } from '../../queries/orders';
 import { useUndo, useUndoStore } from '../../queries/undo';
 import type { UndoAction } from '../../queries/undo';
 import { dismissToast, toast } from '../../ui/toast';
+import { requestFocusAfterMove } from './focusAfterMove';
 
 /**
  * A second tap this soon after a move is ignored: in a single column the next ticket slides
@@ -82,7 +83,9 @@ export function useBarraActions(locationId: LocationId) {
         label: `#${order.id} ${verb} ${STATUS_LABEL[to]}`,
         undoneLabel: `#${order.id} volvió a ${STATUS_LABEL[order.status]}`,
       });
+      const hadFocus = document.activeElement?.closest(`#order-${order.id}`) !== null;
       setStatus(order.id, to, { onError: () => fail(`No pudimos mover el #${order.id}.`) });
+      if (hadFocus) requestFocusAfterMove(order.id, to);
     },
     [record, setStatus],
   );

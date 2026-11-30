@@ -87,13 +87,13 @@ export function QueueHeader(props: QueueHeaderProps) {
             variant="ghost"
             className={styles.wake}
             aria-pressed={wakeLock.wanted}
-            aria-label="Mantener la pantalla encendida"
             onClick={wakeLock.toggle}
+            title={
+              wakeLock.active ? 'La pantalla no se apagará' : 'Evita que la pantalla se apague'
+            }
           >
             {wakeLock.active ? <IconCheck /> : <IconScreen />}
-            <span className={styles.wakeText} aria-hidden="true">
-              {wakeLock.active ? 'Pantalla encendida' : 'Mantener encendida'}
-            </span>
+            <span className={styles.wakeText}>Pantalla encendida</span>
           </Button>
         )}
       </div>
