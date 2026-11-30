@@ -193,8 +193,10 @@ function ProteinStep({ grams, onChange, heading }: ProteinStepProps) {
       <div
         className={styles.stage}
         style={{ '--rise': rise } as CSSProperties}
+        // One drag handler for the whole stage (Granito and the rail): the same on iPhone,
+        // Android and desktop. Safari only moves a native range from its exact thumb.
         onPointerDown={(event) => {
-          if (event.target instanceof HTMLInputElement) return;
+          event.preventDefault();
           dragging.current = true;
           event.currentTarget.setPointerCapture(event.pointerId);
           fromPointer(event.clientY);

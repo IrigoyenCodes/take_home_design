@@ -213,6 +213,9 @@
   margin: 0 calc(-1 * var(--space-4));
   touch-action: none;
   cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .stage:active {
@@ -358,6 +361,8 @@
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
+/* The real control for keyboards and screen readers (arrows, VoiceOver swipes). Fingers and
+   the mouse go through the stage's drag handler instead, so it never takes pointer events. */
 .slider {
   position: absolute;
   inset: 0;
@@ -367,7 +372,7 @@
   opacity: 0;
   writing-mode: vertical-lr;
   direction: rtl;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 /* Desktop: the six cards in two rows, no scrolling. */
