@@ -6,8 +6,9 @@ Contexto para agentes que trabajan en este repo. Léelo completo antes de cada t
 
 Take-home de Design Engineer. Grano es una cafetería ficticia: el **cliente** pide desde el celular (prisa, una mano ocupada) y la **barra** opera la cola en tablet/laptop. Se evalúa diseño e implementación por igual: cada detalle visual e interactivo importa tanto como que funcione.
 
-- Cliente: `/` (menú + pedido) y `/pedido/:id` (seguimiento).
-- Barra: `/barra` (cola + disponibilidad).
+- Cliente: `/` (tu cuenta y favoritos), `/hoy` (cuestionario con Granito), `/sucursal` (mapa + lista), `/menu` (menú + carrito), `/favoritos/:id` (editar favorito) y `/pedido/:id` (seguimiento).
+- Barra: `/barra?sucursal=roma` (cola + disponibilidad).
+- Cada pantalla es su propio chunk (`lazy` en `src/app/App.tsx`); MapLibre solo carga en el mapa.
 
 ## Comandos
 

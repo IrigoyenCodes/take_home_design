@@ -1,0 +1,36 @@
+.page {
+  min-height: 100dvh;
+}
+
+.header {
+  padding: var(--space-4);
+}
+
+.main {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: var(--width-dialog);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-32);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tight);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-3);
+}

@@ -1,0 +1,19 @@
+.boot {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  animation: appear var(--dur-slow) var(--ease-out) var(--dur-slow) both;
+}
+
+/* Only shows up if loading takes a moment: a fast load never flashes the mark. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot {
+    animation: none;
+  }
+}
