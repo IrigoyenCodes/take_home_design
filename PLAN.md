@@ -574,11 +574,11 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 ### F6 · Entrega (día siguiente, 8:00–9:15)
 
-- [ ] README (≤ 15 líneas) y AI.md
-- [ ] Capturas + link de Figma
-- [ ] Video de 2 min (opcional)
-- [ ] Clon limpio con Node 24 → `npm install` → `npm run dev` siguiendo el README al pie de la letra
-- [ ] Push + tag `v1.0`
+- [x] README (≤ 15 líneas) y AI.md
+- [x] Capturas en `docs/screens/` (13, a 2x) + link del lienzo de diseño (en lugar de Figma)
+- [ ] Video de 2 min (opcional; guion en §15)
+- [x] Clon limpio desde GitHub → `npm install` → `npm run dev` siguiendo el README al pie de la letra
+- [x] Push + tag `v1.0`
 
 **Commits:** pequeños y por feature (`feat(barra): deshacer con ⌘Z`). El historial también cuenta el proceso.
 
