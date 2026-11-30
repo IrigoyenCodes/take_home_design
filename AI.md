@@ -3,7 +3,7 @@
 ## 1. Herramientas
 
 - **Claude Code** (sesiones en la nube) como agente principal: investigación, diseño, código, pruebas y commits.
-- **Lienzo de diseño en claude.ai** para inspiración, paletas, personas, flujos (Mermaid) y bocetos interactivos, antes de escribir código: [lienzo](https://claude.ai/artifact/429K4taZpSu1s1PjqLtqzF).
+- **Lienzo de diseño en claude.ai** para inspiración, paletas, personas, flujos (Mermaid) y bocetos interactivos, antes de escribir código: [lienzo](https://claude.ai/artifact/429K4taZpSu1s1PjqLtqzF), exportado a [`docs/design`](docs/design/README.md) y en [PDF](docs/design/lienzo/grano-lienzo.pdf).
 - **Playwright + Chromium** para ver de verdad cada pantalla: capturas a 375 y 1280 px y recorridos completos (pedir, agotar en vivo, deshacer, teclado).
 - **axe-core** para la revisión automática de accesibilidad; **Vitest** para el dominio.
 
