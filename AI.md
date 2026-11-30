@@ -32,6 +32,7 @@
 - El menú depende de la **sucursal**, con mapa: elegí MapLibre + OpenFreeMap (sin API key).
 - **Granito**, la mascota que se vuelve más intensa con los gramos, salió de un quiz de referencia.
 - Pedí **dibujos de cada producto**, porque el menú era pura información sin imágenes.
+- Los íconos de "¿Qué entrenaste hoy?" decían poco: los cambiamos por **escenas de Granito** haciendo cada entrenamiento.
 - En el paso 2, Granito a **toda pantalla**, como en el boceto.
 
 **Lo que el agente encontró al verificar y corrigió:**
