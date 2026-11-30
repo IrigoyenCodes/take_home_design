@@ -12,7 +12,7 @@ Take-home de Design Engineer. Grano es una cafetería ficticia: el **cliente** p
 
 ## Comandos
 
-- `npm install` · `npm run dev` (seed + json-server en :3001 + Vite en :5173)
+- `npm ci` · `npm run dev` (seed + json-server en :3001 + Vite en :5173). `npm ci` no toca el lockfile (generado con npm 11); `npm install` con npm 10 le quita banderas `peer`.
 - `npm run test` · `npm run typecheck` · `npm run lint`
 - Node 24 LTS (`.nvmrc`); mínimo 22.13 (`engines`, lo pide ESLint 10). TypeScript 6.0 (no 7: typescript-eslint aún no lo soporta). React Router 7 (no 8: el 8 exige Node 22.22+ y no usamos nada nuevo de él).
 

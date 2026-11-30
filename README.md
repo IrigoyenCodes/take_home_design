@@ -1,7 +1,7 @@
 # Grano · pide desde el celular, recoge en barra
 
 - **Idea:** café con proteína. El cliente ve proteína, kcal y azúcar antes de pedir y repite su favorito en 2 toques; la barra opera la cola sin modales.
-- **Correr:** Node 24 LTS (mín. 22.13) · `npm install` · `npm run dev`. Abre el navegador; la terminal se queda corriendo. Cada `npm run dev` reinicia los datos.
+- **Correr:** Node 24 LTS (mín. 22.13) · `npm ci` · `npm run dev`. Abre el navegador; la terminal se queda corriendo. Cada `npm run dev` reinicia los datos.
 - **Cliente:** http://localhost:5173 (la primera vez, el cuestionario con Granito) · **Barra:** http://localhost:5173/barra (`?sucursal=coyoacan` o `polanco`).
 - **Mock:** json-server en :3001 con 600 ms de latencia. Errores a propósito: agrega `?falla` o `?falla=menu` a la URL.
 - **Pruebas:** `npm run test` (79, dominio puro) · `npm run typecheck` · `npm run lint` · `npm run build`.
