@@ -1,0 +1,127 @@
+.granito {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+
+.body {
+  fill: var(--granito-body);
+}
+
+.shine {
+  fill: var(--granito-cream);
+  opacity: 0.18;
+}
+
+.crease,
+.line,
+.brow {
+  fill: none;
+  stroke: var(--granito-cream);
+  stroke-linecap: round;
+}
+
+.crease {
+  stroke-width: 7;
+  opacity: 0.85;
+}
+
+.line {
+  stroke-width: 7;
+}
+
+.brow {
+  stroke-width: 8;
+}
+
+.cream {
+  fill: var(--granito-cream);
+}
+
+.ink {
+  fill: var(--granito-ink);
+}
+
+.blush {
+  fill: var(--granito-blush);
+  opacity: 0.7;
+}
+
+.tongue {
+  fill: var(--granito-blush);
+}
+
+.arm {
+  fill: none;
+  stroke: var(--granito-ink);
+  stroke-linecap: round;
+}
+
+.bandLine {
+  fill: none;
+  stroke: var(--granito-body);
+  stroke-width: 4;
+}
+
+.teeth {
+  stroke: var(--granito-body);
+  stroke-width: 3;
+}
+
+.zz {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-heavy);
+  fill: var(--granito-ink);
+}
+
+.motion {
+  fill: none;
+  stroke: var(--granito-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.steam circle {
+  fill: var(--granito-cream);
+  stroke: var(--granito-ink);
+  stroke-width: 2.5;
+}
+
+.sweat path {
+  fill: var(--granito-blush);
+  stroke: var(--granito-ink);
+  stroke-width: 2;
+}
+
+/* "Modo bestia" shakes. Reduced motion keeps the face and drops the shake. */
+.granito[data-mood='4'] {
+  animation: shake calc(var(--dur-fast) * 2) linear infinite alternate;
+}
+
+.granito[data-mood='3'] .arms {
+  transform-origin: 150px 230px;
+  animation: flex calc(var(--dur-slow) * 2) var(--ease-out) infinite alternate;
+}
+
+@keyframes shake {
+  from {
+    transform: translateX(-1.5%) rotate(-1.5deg);
+  }
+
+  to {
+    transform: translateX(1.5%) rotate(1.5deg);
+  }
+}
+
+@keyframes flex {
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .granito[data-mood='4'],
+  .granito[data-mood='3'] .arms {
+    animation: none;
+  }
+}

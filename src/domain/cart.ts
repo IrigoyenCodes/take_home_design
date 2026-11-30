@@ -33,6 +33,18 @@ export function removeLine(lines: readonly CartLine[], key: string): CartLine[] 
   return lines.filter((l) => lineKey(l) !== key);
 }
 
+/** Favorite editor: scoop on or off for one line (merges with an identical line if any). */
+export function setLineExtras(
+  lines: readonly CartLine[],
+  key: string,
+  extras: CartLine['extras'],
+): CartLine[] {
+  return lines.reduce<CartLine[]>(
+    (acc, l) => addLine(acc, lineKey(l) === key ? { ...l, extras: [...extras] } : l),
+    [],
+  );
+}
+
 /** "Cambiar por…": swaps the item and drops extras the new item can't take. */
 export function replaceLineItem(
   lines: readonly CartLine[],

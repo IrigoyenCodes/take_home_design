@@ -19,6 +19,8 @@ interface ProfileState {
   saveFavorite: (name: string, items: CartLine[]) => string;
   updateFavorite: (id: string, patch: Partial<Pick<Favorite, 'name' | 'items'>>) => void;
   removeFavorite: (id: string) => void;
+  /** Puts back a favorite that was just removed ("Deshacer"), keeping its id and count. */
+  restoreFavorite: (favorite: Favorite) => void;
   /** After a successful POST: remembers the order and counts it for matching favorites. */
   recordOrder: (orderId: number, items: CartLine[]) => void;
   clearActiveOrder: () => void;
@@ -53,6 +55,12 @@ export const useProfile = create<ProfileState>()(
         })),
       removeFavorite: (id) =>
         set((state) => ({ favorites: state.favorites.filter((f) => f.id !== id) })),
+      restoreFavorite: (favorite) =>
+        set((state) =>
+          state.favorites.some((f) => f.id === favorite.id)
+            ? state
+            : { favorites: [...state.favorites, favorite] },
+        ),
       recordOrder: (orderId, items) =>
         set((state) => ({
           activeOrderId: orderId,

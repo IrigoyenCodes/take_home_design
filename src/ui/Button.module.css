@@ -50,6 +50,12 @@
   background: var(--color-accent);
 }
 
+/* Ink: the strong secondary ("Pedir algo nuevo", other favorites). Leaves cobalt for the one main action. */
+.button[data-variant='ink'] {
+  color: var(--color-bg);
+  background: var(--color-ink);
+}
+
 .button[data-variant='secondary'] {
   background: var(--color-surface);
   box-shadow: inset 0 0 0 1px var(--color-line-strong);

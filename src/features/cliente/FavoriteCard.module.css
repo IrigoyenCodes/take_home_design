@@ -1,0 +1,90 @@
+.card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+/* "El que más pides": cobalt border plus a label, never the border alone. */
+.card[data-top] {
+  box-shadow: inset 0 0 0 var(--border-strong) var(--color-accent);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-20);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  flex: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-12);
+  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.items {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: var(--leading-snug);
+}
+
+.scoop {
+  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+}
+
+.nutrition {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  color: var(--color-ink-muted);
+}
+
+.protein {
+  color: var(--color-accent);
+}
+
+.problem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-bold);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  text-decoration: none;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 var(--border-strong) var(--color-ink);
+}

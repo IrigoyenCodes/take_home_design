@@ -6,6 +6,7 @@ import {
   replaceLineItem,
   replacementFor,
   resolveCart,
+  setLineExtras,
   setLineQty,
   toOrderItems,
 } from './cart';
@@ -40,6 +41,12 @@ describe('cart lines', () => {
   it('drops the scoop when swapping to an item that does not take it', () => {
     const lines = replaceLineItem([line(1, 1, ['scoop'])], lineKey(line(1, 1, ['scoop'])), oats);
     expect(lines).toEqual([line(17)]);
+  });
+
+  it('turns the scoop on for one line and merges it with an identical line', () => {
+    const lines = [line(1, 1), line(1, 2, ['scoop'])];
+    const merged = setLineExtras(lines, lineKey(line(1)), ['scoop']);
+    expect(merged).toEqual([line(1, 3, ['scoop'])]);
   });
 
   it('trims notes for the POST', () => {

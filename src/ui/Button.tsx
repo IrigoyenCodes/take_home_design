@@ -4,7 +4,7 @@ import type { LinkProps } from 'react-router';
 import styles from './Button.module.css';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'ink';
   /** md = 44 px (minimum target), lg = 56 px (barra primary actions). */
   size?: 'md' | 'lg';
   block?: boolean;

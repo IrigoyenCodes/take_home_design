@@ -112,6 +112,16 @@
   --width-cart: 360px; /* panel fijo del carrito en ≥ 900 px */
   --width-content: 760px; /* columna del menú en ≥ 900 px */
   --rule-thick: 6px; /* raya gruesa de la tabla nutrimental */
+
+  /* Granito, la mascota: colores fijos, no cambian con el tema. */
+  --granito-body: #2d4bb0;
+  --granito-cream: #f6f0e4;
+  --granito-ink: #1a1f33;
+  --granito-blush: #8ea2ff;
+  --size-granito-chip: 56px; /* tarjeta "Hoy" */
+  --size-granito-hero: 180px; /* bienvenida */
+  --size-granito-quiz: 240px; /* cuestionario, paso 2 */
+  --size-card-skeleton: 160px;
 }
 
 /* "¡Listo!" en el seguimiento: toda la pantalla en cobalto, texto blanco (7.7:1). */

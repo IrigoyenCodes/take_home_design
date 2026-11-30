@@ -3,6 +3,7 @@ import { MotionConfig } from 'motion/react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { QueueScreen } from '../features/barra/QueueScreen';
+import { FavoriteEditScreen } from '../features/cliente/FavoriteEditScreen';
 import { HomeScreen } from '../features/cliente/HomeScreen';
 import { LocationScreen } from '../features/cliente/LocationScreen';
 import { MenuScreen } from '../features/cliente/MenuScreen';
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
   { path: '/', element: <HomeScreen /> },
   { path: '/menu', element: <MenuScreen /> },
   { path: '/sucursal', element: <LocationScreen /> },
+  { path: '/favoritos/:id', element: <FavoriteEditScreen /> },
   { path: '/pedido/:id', element: <TrackingScreen /> },
   { path: '/barra', element: <QueueScreen /> },
   { path: '*', element: <NotFoundScreen /> },
