@@ -175,19 +175,32 @@
   --rise: 0.5;
 
   position: relative;
-  overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
 
+/* Granito is always whole: he stands on his shadow at 10 g and jumps up as the grams grow. */
 .granitoClimb {
   position: absolute;
   inset-inline: 0;
-  bottom: 0;
+  bottom: var(--space-5);
   display: grid;
   justify-items: center;
-  transform: translateY(calc((1 - var(--rise)) * var(--granito-travel)));
+  transform: translateY(calc(-1 * var(--rise) * var(--granito-travel)));
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.ground {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  width: calc(var(--size-granito-quiz) * 0.6);
+  height: var(--space-3);
+  border-radius: 50%;
+  background: var(--granito-ink);
+  opacity: 0.12;
+  transform: translateX(-50%) scale(calc(1 - var(--rise) * 0.5));
   transition: transform var(--dur-slow) var(--ease-out);
 }
 
@@ -202,20 +215,19 @@
   }
 }
 
+/* The number and the mood, above the stage so they never cover him. */
 .readout {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  z-index: 1;
-  display: grid;
-  justify-items: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
   margin: 0;
 }
 
 .levelLabel {
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
-  font-size: var(--text-12);
+  font-size: var(--text-14);
   font-weight: var(--weight-black);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -225,8 +237,10 @@
 
 .grams {
   font-family: var(--font-mono);
-  font-size: var(--text-32);
+  font-size: var(--text-40);
   font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: var(--color-accent);
 }
 
@@ -299,6 +313,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .granitoClimb,
+  .ground,
   .card,
   .bar {
     transition: none;

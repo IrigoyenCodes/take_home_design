@@ -170,12 +170,14 @@ function ProteinStep({ grams, onChange, heading }: ProteinStepProps) {
       </h1>
       <p className={styles.sub}>Por pedido. Te mostramos lo que llega.</p>
 
+      <p className={styles.readout} aria-hidden="true">
+        <span className={styles.grams}>{grams} g</span>
+        <span className={styles.levelLabel}>{level.label}</span>
+      </p>
+
       <div className={styles.stage}>
         <div className={styles.granitoTrack} style={{ '--rise': rise } as CSSProperties}>
-          <p className={styles.readout} aria-hidden="true">
-            <span className={styles.levelLabel}>{level.label}</span>
-            <span className={styles.grams}>{grams} g</span>
-          </p>
+          <span className={styles.ground} aria-hidden="true" />
           <div className={styles.granitoClimb}>
             <span key={level.level} className={styles.squash}>
               <Granito mood={level.level} size="var(--size-granito-quiz)" />
