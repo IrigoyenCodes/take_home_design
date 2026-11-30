@@ -108,3 +108,49 @@
     justify-content: center;
   }
 }
+
+.switchBody {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.switchLines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.switchLines li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-weight: var(--weight-bold);
+  background: var(--color-surface-2);
+}
+
+.switchPrice,
+.switchTotal strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.switchTotal {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.switchTotal strong {
+  font-size: var(--text-20);
+  color: var(--color-ink);
+}
+
+.switchActions {
+  display: grid;
+  gap: var(--space-2);
+}

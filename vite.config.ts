@@ -21,6 +21,8 @@ export default defineConfig({
       },
     },
   },
+  // MapLibre's worker uses ES imports and MapLibre starts it as a module worker.
+  worker: { format: 'es' },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],

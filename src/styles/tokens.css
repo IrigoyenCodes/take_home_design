@@ -122,6 +122,8 @@
   --size-granito-hero: 180px; /* bienvenida */
   --size-granito-quiz: 240px; /* cuestionario, paso 2 */
   --size-card-skeleton: 160px;
+  --height-map: 220px; /* mapa de sucursales */
+  --size-pin: 28px; /* pin en forma de grano */
 }
 
 /* "¡Listo!" en el seguimiento: toda la pantalla en cobalto, texto blanco (7.7:1). */
