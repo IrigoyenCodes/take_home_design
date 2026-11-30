@@ -17,7 +17,7 @@ import { Button } from '../../ui/Button';
 import { Granito } from '../../ui/Granito';
 import { IconCheck, IconChevronLeft } from '../../ui/icons';
 import { BranchPicker } from './BranchPicker';
-import { TrainingIcon } from './TrainingIcon';
+import { TrainingArt } from './TrainingArt';
 import styles from './QuizScreen.module.css';
 
 const STEPS = 3;
@@ -107,7 +107,9 @@ export function QuizScreen() {
                       <IconCheck />
                     </span>
                   )}
-                  <TrainingIcon training={option} />
+                  <span className={styles.cardArt}>
+                    <TrainingArt training={option} />
+                  </span>
                   <span className={styles.cardLabel}>{TRAINING_LABEL[option]}</span>
                   <span className={styles.cardHint}>{TRAINING_HINT[option]}</span>
                 </label>
