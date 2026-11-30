@@ -135,7 +135,7 @@ server: {
 ```
 
 - `json-server` **exacto `0.17.4`** como devDependency (no `npx`), para que `npm install` lo deje listo.
-- El proxy evita configurar base URLs y permite `npm run web -- --host` en el teléfono real (que no puede llegar a `localhost:3001`).
+- El proxy evita configurar base URLs y permite `npm run dev:host` en el teléfono real (que no puede llegar a `localhost:3001`).
 - `.gitignore`: `node_modules`, `dist`, `mock/db.json`.
 
 **Datos del seed** — conservar los 3 pedidos originales y agregar:
@@ -564,7 +564,7 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 - [x] Pase de animación: con "reducir movimiento" no hay temblor, brinco, deslizamiento ni pulso (verificado con `reducedMotion: 'reduce'`)
 - [x] Pase de accesibilidad: axe 0 violaciones en 31 pantallas y estados (375 y 1280); recorrido solo con teclado de pedir y de barra
 - [x] Matriz responsive: sin scroll horizontal a 320 · 390 · 768 · 1024 · 1440 (320 = zoom 200 % a 640); barra con 15 pedidos
-- [ ] **Dogfooding en el teléfono real** (`npm run web -- --host`): 5 tareas reales con una mano (pendiente del dueño del proyecto)
+- [ ] **Dogfooding en el teléfono real** (`npm run dev:host`): 5 tareas reales con una mano (pendiente del dueño del proyecto)
 - ✔ Checkpoint — fixes aplicados:
   - Al cerrar una hoja, el foco regresa a lo que la abrió (Radix solo lo hace con su Trigger).
   - En barra, tras "Empezar" el foco sigue al ticket a su nueva columna (no al botón: Enter dos veces no avanza dos veces).

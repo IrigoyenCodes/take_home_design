@@ -4,7 +4,7 @@
 
 - **Idea:** Grano para gente que sale del gym: café con proteína. Le da al cliente una razón real para comparar (proteína, kcal y azúcar en cada producto) y a la barra comida que sí se agota (bowls y antojos).
 - **Pantallas clave:** cliente = menú + pedido, con "Tus favoritos" para pedir lo de siempre en 2 toques · barra = la cola: qué va primero a un metro, avanzar y deshacer sin modal, marcar agotado. Cuestionario, mapa y seguimiento apoyan a esas dos.
-- **Correr:** Node 24 LTS (mín. 22.13) · `npm install` · `npm run dev` (levanta el mock y abre el navegador; cada arranque reinicia los datos).
+- **Correr:** Node 24 LTS (mín. 22.13) · `npm install` · `npm run dev` (levanta el mock y abre el navegador; cada arranque reinicia los datos). En el celular: `npm run dev:host` y abre la dirección "Network".
 - **Rutas:** cliente http://localhost:5173 · barra http://localhost:5173/barra (`?sucursal=coyoacan` o `polanco`) · json-server 0.17.4 en :3001 con 600 ms. Errores a propósito: `?falla` o `?falla=menu`.
 - **Supuestos:** sin pago ni login (la cuenta vive en el celular); agregué `entregado`, 3 sucursales con menú y agotado por sucursal, y el scoop como único extra; atraso a los 5 y 10 min; deshacer = PATCH inverso.
 - **Calidad:** 79 pruebas del dominio (`npm run test`), typecheck y lint; axe sin violaciones, teclado y "reducir movimiento" verificados de 320 a 1440 px.

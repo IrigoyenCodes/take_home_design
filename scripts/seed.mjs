@@ -19,6 +19,8 @@ console.log(
     'Grano se queda corriendo en esta terminal (Ctrl + C para detenerlo). Abre:',
     '  Cliente → http://localhost:5173',
     '  Barra   → http://localhost:5173/barra',
+    '  Celular → con `npm run dev:host`, abre en el celular la dirección "Network" de abajo',
+    '            (misma red Wi‑Fi que esta compu).',
     '',
   ].join('\n'),
 );

@@ -8,9 +8,11 @@
   },
   "scripts": {
     "dev": "node scripts/seed.mjs && concurrently -k -n mock,web -c blue,green \"npm:mock\" \"npm:web\"",
+    "dev:host": "node scripts/seed.mjs && concurrently -k -n mock,web -c blue,green \"npm:mock\" \"npm:web:host\"",
     "seed": "node scripts/seed.mjs",
     "mock": "json-server mock/db.json --host 127.0.0.1 --port 3001 --delay 600",
     "web": "vite",
+    "web:host": "vite --host",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
