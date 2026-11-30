@@ -17,6 +17,7 @@
     transform var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     opacity var(--dur-fast) var(--ease-out);
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
