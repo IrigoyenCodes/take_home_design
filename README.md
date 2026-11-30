@@ -11,3 +11,8 @@
 - **Diseño y calidad:** exploración en [`docs/design`](docs/design/README.md) ([PDF](docs/design/lienzo/grano-lienzo.pdf)) · [capturas](docs/capturas.md) · uso de IA en [`AI.md`](AI.md) · 82 pruebas del dominio, typecheck y lint; axe sin violaciones y teclado verificado de 320 a 1440 px.
 - **Con más tiempo:** SSE en vez de polling, notificación push cuando está listo, tamaños y leches, pruebas e2e en CI, conflictos entre dos barras.
 - **Tiempo:** ~8 h en cuatro bloques (hora de París): 29/11 de 22:00 a 2:40 (diseño y base) · 30/11 de 11:00 a 12:20 (pruebas en mi celular, ajustes y menú más tranquilo), de 13:20 a 14:30 (revisión contra el brief y video) y de 19:00 a 19:45 (README y cierre).
+
+
+
+https://github.com/user-attachments/assets/bb99a8db-b662-4327-abec-131b6119af7f
+
