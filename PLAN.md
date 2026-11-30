@@ -578,7 +578,8 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 - [x] Capturas en `docs/screens/` (13, a 2x) + link del lienzo de diseño (en lugar de Figma)
 - [ ] Video de 2 min (opcional; guion en §15)
 - [x] Clon limpio desde GitHub → `npm install` → `npm run dev` siguiendo el README al pie de la letra
-- [x] Push + tag `v1.0`
+- [x] Push a `main`
+- [ ] Tag `v1.0`: lo crea el dueño (la sesión del agente no tiene permiso para empujar tags; GitHub responde 403)
 
 **Commits:** pequeños y por feature (`feat(barra): deshacer con ⌘Z`). El historial también cuenta el proceso.
 
