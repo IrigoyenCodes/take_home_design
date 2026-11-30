@@ -1,14 +1,16 @@
 import { Link } from 'react-router';
 import { resolveCart } from '../../domain/cart';
 import { sortFavorites } from '../../domain/favorites';
+import { artFor } from '../../domain/categories';
 import { granitoLevel, suggestionsFor, TRAINING_LABEL } from '../../domain/recommend';
 import type { Suggestion, Today } from '../../domain/recommend';
 import type { CartLine, ExtrasById, LocationId, MenuById, MenuItem } from '../../domain/types';
-import { formatGrams, formatKcal, formatMoney } from '../../lib/format';
+import { formatGrams, formatMoney } from '../../lib/format';
 import { useProfile } from '../../stores/profile';
 import { Button } from '../../ui/Button';
 import { Granito } from '../../ui/Granito';
 import { IconPlus } from '../../ui/icons';
+import { ProductArt } from '../../ui/ProductArt';
 import styles from './ForYou.module.css';
 
 interface ForYouProps {
@@ -21,8 +23,9 @@ interface ForYouProps {
 }
 
 /**
- * "Para ti": what reaches your protein today at this branch, big numbers first. The option that
- * falls short says so honestly ("a 2 g de tu meta"). "Lo de siempre" stays 2 taps away.
+ * "Para ti": what reaches your protein today at this branch. Each card is a drawing, the grams and
+ * the name (kcal and sugar are one tap away, in the product sheet). The option that falls short
+ * says so honestly ("a 2 g de tu meta"). "Lo de siempre" stays 2 taps away.
  */
 export function ForYou({ today, locationId, menu, menuById, extrasById, onAdd }: ForYouProps) {
   const level = granitoLevel(today.proteinMin);
@@ -40,27 +43,21 @@ export function ForYou({ today, locationId, menu, menuById, extrasById, onAdd }:
 
   return (
     <section className={styles.forYou} aria-labelledby="for-you-title">
-      <div className={styles.today}>
+      <div className={styles.head}>
         <Granito mood={level.level} size="var(--size-granito-chip)" />
-        <p className={styles.todayText}>
-          <span className={styles.eyebrow}>
-            {TRAINING_LABEL[today.training]} · {today.proteinMin} g o más
-          </span>
-          <strong className={styles.mood}>¡{level.label}!</strong>
-        </p>
+        <div className={styles.headText}>
+          <h2 id="for-you-title" className={styles.title}>
+            Para ti
+          </h2>
+          <p className={styles.goal}>
+            {TRAINING_LABEL[today.training]} · {today.proteinMin} g o más ·{' '}
+            <span className={styles.mood}>¡{level.label}!</span>
+          </p>
+        </div>
         <Link to="/hoy" className={styles.link}>
           Cambiar
         </Link>
       </div>
-
-      <h2 id="for-you-title" className={styles.title}>
-        Para ti
-        {cards.length > 1 && (
-          <span className={styles.swipe} aria-hidden="true">
-            desliza →
-          </span>
-        )}
-      </h2>
 
       {cards.length === 0 ? (
         <p className={styles.none}>
@@ -73,10 +70,12 @@ export function ForYou({ today, locationId, menu, menuById, extrasById, onAdd }:
         <ul className={styles.cards} tabIndex={0} aria-labelledby="for-you-title">
           {cards.map((s) => (
             <li key={`${s.item.id}-${s.extras.join()}`} className={styles.card}>
-              <p className={styles.big} data-near={s.missing ? true : undefined}>
-                <span className={styles.grams}>{formatGrams(s.nutrition.protein)}</span>
-                <span>proteína</span>
-              </p>
+              <div className={styles.art} data-near={s.missing ? true : undefined}>
+                <ProductArt art={artFor(s.item)} />
+                <p className={styles.grams}>
+                  <strong>{formatGrams(s.nutrition.protein)}</strong> proteína
+                </p>
+              </div>
               <p className={styles.name}>
                 {s.item.name}
                 {s.extras.length > 0 && <span className={styles.scoop}> + scoop</span>}
@@ -84,10 +83,6 @@ export function ForYou({ today, locationId, menu, menuById, extrasById, onAdd }:
               {s.missing !== undefined && (
                 <p className={styles.near}>A {formatGrams(s.missing)} de tu meta</p>
               )}
-              <p className={styles.meta}>
-                <span>{formatKcal(s.nutrition.kcal)}</span>
-                <span>{formatGrams(s.nutrition.sugar)} azúcar</span>
-              </p>
               <div className={styles.row}>
                 <span className={styles.price}>{formatMoney(s.price)}</span>
                 <button

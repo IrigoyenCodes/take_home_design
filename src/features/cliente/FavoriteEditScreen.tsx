@@ -4,7 +4,7 @@ import { useDocumentTitle } from '../../app/useDocumentTheme';
 import { addLine, removeLine, resolveCart, setLineExtras, setLineQty } from '../../domain/cart';
 import type { Favorite } from '../../domain/favorites';
 import { isSoldOutAt, menuAt } from '../../domain/locations';
-import { proteinWithScoop } from '../../domain/menu';
+import { proteinWithScoop, rowNutrition } from '../../domain/menu';
 import type { CartLine, LocationId, MenuItem } from '../../domain/types';
 import { formatGrams, formatMoney } from '../../lib/format';
 import { useProfile } from '../../stores/profile';
@@ -217,16 +217,22 @@ function Editor({ favorite, locationId }: { favorite: Favorite; locationId: Loca
         description="Toca + para sumarlo a este favorito."
       >
         <ul className={styles.menuList}>
-          {menuAt(menu.data ?? [], locationId).map((item) => (
-            <MenuRow
-              key={item.id}
-              item={item}
-              soldOut={isSoldOutAt(item, locationId)}
-              scoopProtein={proteinWithScoop(item, extrasById)}
-              onOpen={addItem}
-              onQuickAdd={addItem}
-            />
-          ))}
+          {menuAt(menu.data ?? [], locationId).map((item) => {
+            const figures = rowNutrition(item, extrasById, false);
+            return (
+              <MenuRow
+                key={item.id}
+                item={item}
+                soldOut={isSoldOutAt(item, locationId)}
+                protein={figures.protein}
+                sugar={null}
+                withScoop={false}
+                high={figures.high}
+                onOpen={addItem}
+                onQuickAdd={addItem}
+              />
+            );
+          })}
         </ul>
       </Sheet>
     </div>

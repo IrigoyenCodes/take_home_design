@@ -34,6 +34,7 @@
 - Pedí **dibujos de cada producto**, porque el menú era pura información sin imágenes.
 - Los íconos de "¿Qué entrenaste hoy?" decían poco: los cambiamos por **escenas de Granito** haciendo cada entrenamiento.
 - En el paso 2, Granito a **toda pantalla**, como en el boceto.
+- El menú **sobreestimulaba**: le pedí una investigación de apps de referencia (Sweetgreen, Starbucks, Joe & The Juice, Blue Bottle, Chipotle, Dunkin). Todas usan una imagen por producto y un solo dato por fila. Ahora cada fila lleva el dibujo, el precio y la proteína (en cobalto solo desde 20 g). Kcal y azúcar quedaron en la hoja del producto, y el orden y el filtro en un solo botón "Ordenar".
 
 **Probándola en mi celular (dogfooding):**
 

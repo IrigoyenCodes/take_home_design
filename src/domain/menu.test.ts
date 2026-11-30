@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { branchNote, menuSections, proteinWithScoop, reachesProtein, visibleMenu } from './menu';
+import {
+  activeMenuOptions,
+  branchNote,
+  menuSections,
+  proteinWithScoop,
+  reachesProtein,
+  rowNutrition,
+  visibleMenu,
+} from './menu';
 import { cafeDeOlla, extrasById, flatWhite, licuado, menu, shake } from './test-fixtures';
 
 const view = { locationId: 'roma' as const, sort: 'categoria' as const, onlyHighProtein: false };
@@ -27,10 +35,32 @@ describe('menu', () => {
     expect(ids).toContain(flatWhite.id);
   });
 
-  it('groups sections in menu order with count and price range', () => {
+  it('a row shows its own protein, or the scoop figures when that is why the filter kept it', () => {
+    expect(rowNutrition(flatWhite, extrasById, false)).toMatchObject({
+      protein: 6,
+      sugar: flatWhite.nutrition.sugar,
+      withScoop: false,
+      high: false,
+    });
+    const scooped = rowNutrition(flatWhite, extrasById, true);
+    expect(scooped).toMatchObject({ protein: 26, withScoop: true, high: true });
+    expect(scooped.sugar).toBeGreaterThanOrEqual(flatWhite.nutrition.sugar);
+    expect(rowNutrition(licuado, extrasById, true)).toMatchObject({
+      protein: licuado.nutrition.protein,
+      withScoop: false,
+      high: true,
+    });
+    expect(rowNutrition(shake, extrasById, true).withScoop).toBe(false);
+  });
+
+  it('counts the view options that differ from the default', () => {
+    expect(activeMenuOptions({ sort: 'categoria', onlyHighProtein: false })).toBe(0);
+    expect(activeMenuOptions({ sort: 'proteina', onlyHighProtein: true })).toBe(2);
+  });
+
+  it('groups sections in menu order, only the ones with items', () => {
     const sections = menuSections(visibleMenu(menu, extrasById, view));
     expect(sections.map((s) => s.label)).toEqual(['Café', 'Té y matcha', 'Licuados', 'Bowls']);
-    expect(sections[0]).toMatchObject({ minPrice: 62, maxPrice: 85 });
     expect(sections[0]?.items).toHaveLength(2);
   });
 

@@ -171,3 +171,11 @@ export const IconBell = (p: IconProps) => (
     <path d="M10 21 h4" />
   </Svg>
 );
+
+export const IconSliders = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7 H13 M19 7 H20 M4 17 H5 M11 17 H20" />
+    <circle cx="16" cy="7" r="2.5" />
+    <circle cx="8" cy="17" r="2.5" />
+  </Svg>
+);

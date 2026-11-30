@@ -1,53 +1,67 @@
 .row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3);
-  border-bottom: 1px solid var(--color-line);
+  gap: var(--space-2);
 }
 
 .open {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-1) var(--space-3);
-  align-items: baseline;
+  grid-template-columns: var(--size-thumb) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
   min-height: var(--target-cta);
-  padding: var(--space-3) 0;
+  padding: var(--space-2) 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font: inherit;
   text-align: left;
   color: inherit;
   background: none;
 }
 
+/* The drawing on a cream tile: the eye lands here first, then reads the name. */
+.thumb {
+  display: grid;
+  place-items: center;
+  width: var(--size-thumb);
+  aspect-ratio: 1;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.open:active .thumb {
+  transform: scale(0.96);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Never truncated: a long name wraps to a third line before it loses words. */
 .name {
-  display: -webkit-box;
-  overflow: hidden;
   font-size: var(--text-16);
   font-weight: var(--weight-bold);
   line-height: var(--leading-snug);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--text-14);
+  color: var(--color-ink-muted);
 }
 
 .price {
   font-family: var(--font-mono);
-  font-size: var(--text-16);
-  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
 }
 
-.meta {
-  display: grid;
-  grid-column: 1 / -1;
-  gap: var(--space-1);
-}
-
-.scoop {
-  font-size: var(--text-12);
-  font-weight: var(--weight-semibold);
+.protein[data-high] {
+  font-weight: var(--weight-bold);
   color: var(--color-accent);
 }
 
@@ -55,10 +69,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: var(--text-14);
   font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  vertical-align: bottom;
 }
 
+/* Quiet "+": a soft circle, no outline. It turns cobalt only under the pointer. */
 .add {
   display: inline-flex;
   align-items: center;
@@ -66,20 +82,19 @@
   width: var(--target-min);
   height: var(--target-min);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-size: var(--size-icon);
   color: var(--color-ink);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 var(--border-strong) var(--color-ink);
+  background: var(--color-surface-2);
   transition:
     transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
 }
 
 .add:hover:not(:disabled) {
   color: var(--color-on-accent);
   background: var(--color-accent);
-  box-shadow: none;
 }
 
 .add:active:not(:disabled) {
@@ -89,8 +104,12 @@
 .add:disabled {
   cursor: not-allowed;
   color: var(--color-ink-muted);
-  background: var(--color-surface-2);
-  box-shadow: none;
+  background: none;
+}
+
+.row[data-sold-out] .thumb {
+  opacity: 0.5;
+  filter: grayscale(1);
 }
 
 .row[data-sold-out] .name,
@@ -99,6 +118,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .open:active .thumb,
   .add:active:not(:disabled) {
     transform: none;
   }

@@ -125,7 +125,8 @@
   --size-card-skeleton: 160px;
   --height-map: 220px; /* mapa de sucursales */
   --size-pin: 28px; /* pin en forma de grano */
-  --width-for-you: 168px; /* tarjeta de "Para ti" */
+  --width-for-you: 150px; /* tarjeta de "Para ti": a 375 px se asoma la tercera */
+  --size-thumb: 64px; /* dibujo del producto en la fila del menú */
   --size-product-art: 220px; /* ilustración en la hoja de producto */
 }
 

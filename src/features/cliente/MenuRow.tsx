@@ -1,27 +1,37 @@
 import { memo } from 'react';
+import { artFor } from '../../domain/categories';
 import type { MenuItem } from '../../domain/types';
-import { formatMoney } from '../../lib/format';
+import { formatGrams, formatMoney } from '../../lib/format';
 import { IconPlus, IconSoldOut } from '../../ui/icons';
-import { NutritionLine } from './NutritionLine';
+import { ProductArt } from '../../ui/ProductArt';
 import styles from './MenuRow.module.css';
 
 interface MenuRowProps {
   item: MenuItem;
   soldOut: boolean;
-  /** Protein with a scoop, when the item takes one ("Con scoop: 26 g"). */
-  scoopProtein: number | null;
+  /** The figures the row shows (see rowNutrition in domain/menu). */
+  protein: number;
+  /** Sorting by sugar: the row also says how much, so the order makes sense. */
+  sugar: number | null;
+  withScoop: boolean;
+  /** 20 g or more: the grams go cobalt; below that they stay quiet. */
+  high: boolean;
   onOpen: (item: MenuItem) => void;
   onQuickAdd: (item: MenuItem) => void;
 }
 
 /**
- * Two targets: the row opens the product sheet; "+" adds one right away (no sheet, one tap).
- * Sold out stays in place, dimmed, with the reason in words.
+ * Calm on purpose: drawing, name and one line (price + protein). Kcal, sugar and the scoop live in
+ * the product sheet. Two targets: the row opens the sheet; "+" adds one right away.
+ * Sold out stays in place, in grey, with the reason in words.
  */
 export const MenuRow = memo(function MenuRow({
   item,
   soldOut,
-  scoopProtein,
+  protein,
+  sugar,
+  withScoop,
+  high,
   onOpen,
   onQuickAdd,
 }: MenuRowProps) {
@@ -33,20 +43,33 @@ export const MenuRow = memo(function MenuRow({
         aria-haspopup="dialog"
         onClick={() => onOpen(item)}
       >
-        <span className={styles.name}>{item.name}</span>
-        <span className={styles.price}>{formatMoney(item.price)}</span>
-        <span className={styles.meta}>
-          {soldOut ? (
-            <span className={styles.soldOut}>
-              <IconSoldOut />
-              Se acabó por hoy
-            </span>
-          ) : (
-            <NutritionLine nutrition={item.nutrition} />
-          )}
-          {scoopProtein !== null && !soldOut && (
-            <span className={styles.scoop}>Con scoop: {scoopProtein} g</span>
-          )}
+        <span className={styles.thumb}>
+          <ProductArt art={artFor(item)} />
+        </span>
+        <span className={styles.text}>
+          <span className={styles.name}>{item.name}</span>
+          <span className={styles.meta}>
+            <span className={styles.price}>{formatMoney(item.price)}</span>
+            <span aria-hidden="true"> · </span>
+            {soldOut ? (
+              <span className={styles.soldOut}>
+                <IconSoldOut />
+                Se acabó por hoy
+              </span>
+            ) : (
+              <>
+                <span className={styles.protein} data-high={high || undefined}>
+                  {formatGrams(protein)} {withScoop ? 'con scoop' : 'proteína'}
+                </span>
+                {sugar !== null && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span>{formatGrams(sugar)} azúcar</span>
+                  </>
+                )}
+              </>
+            )}
+          </span>
         </span>
       </button>
       <button

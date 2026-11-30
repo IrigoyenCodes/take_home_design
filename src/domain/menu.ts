@@ -15,6 +15,14 @@ export const SORT_LABEL: Record<MenuSort, string> = {
   precio: 'Precio',
 };
 
+/** What the menu says while it is not in menu order ("Más proteína primero"). */
+export const SORT_SUMMARY: Record<MenuSort, string> = {
+  categoria: 'Por categoría',
+  proteina: 'Más proteína primero',
+  azucar: 'Menos azúcar primero',
+  precio: 'Del más barato al más caro',
+};
+
 export const MENU_SORTS = [
   'categoria',
   'proteina',
@@ -35,6 +43,37 @@ export function proteinWithScoop(item: MenuItem, extrasById: ExtrasById): number
 export function reachesProtein(item: MenuItem, grams: number, extrasById: ExtrasById): boolean {
   return item.nutrition.protein >= grams || (proteinWithScoop(item, extrasById) ?? 0) >= grams;
 }
+
+export interface RowNutrition {
+  protein: number;
+  /** Shown only while sorting by sugar. */
+  sugar: number;
+  /** True when the figures count the scoop ("21 g con scoop"). */
+  withScoop: boolean;
+  /** 20 g or more: only these rows get the cobalt, so high protein stands out at a glance. */
+  high: boolean;
+}
+
+/**
+ * What a menu row shows: the item's own protein. With "Solo 20 g o más" on, an item that only
+ * gets there with a scoop shows the figures with the scoop instead, so the filter explains itself.
+ */
+export function rowNutrition(
+  item: MenuItem,
+  extrasById: ExtrasById,
+  onlyHighProtein: boolean,
+): RowNutrition {
+  const withScoop =
+    onlyHighProtein &&
+    item.nutrition.protein < HIGH_PROTEIN_G &&
+    proteinWithScoop(item, extrasById) !== null;
+  const { protein, sugar } = unitNutrition(item, withScoop ? ['scoop'] : [], extrasById);
+  return { protein, sugar, withScoop, high: protein >= HIGH_PROTEIN_G };
+}
+
+/** How many view options differ from the default (the badge on "Ordenar"). */
+export const activeMenuOptions = ({ sort, onlyHighProtein }: Omit<MenuView, 'locationId'>) =>
+  Number(sort !== 'categoria') + Number(onlyHighProtein);
 
 const byMenuOrder = (a: MenuItem, b: MenuItem) =>
   CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.id - b.id;
@@ -68,25 +107,15 @@ export interface MenuSection {
   category: Category;
   label: string;
   items: MenuItem[];
-  minPrice: number;
-  maxPrice: number;
 }
 
-/** "Café · 5 · $45–$85": sections in menu order, only the ones with something in them. */
+/** Sections in menu order, only the ones with something in them. */
 export function menuSections(items: readonly MenuItem[]): MenuSection[] {
   return CATEGORY_ORDER.flatMap((category) => {
     const inSection = items.filter((item) => item.category === category);
-    if (inSection.length === 0) return [];
-    const prices = inSection.map((item) => item.price);
-    return [
-      {
-        category,
-        label: CATEGORY_LABEL[category],
-        items: inSection,
-        minPrice: Math.min(...prices),
-        maxPrice: Math.max(...prices),
-      },
-    ];
+    return inSection.length === 0
+      ? []
+      : [{ category, label: CATEGORY_LABEL[category], items: inSection }];
   });
 }
 
