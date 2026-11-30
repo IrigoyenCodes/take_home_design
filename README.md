@@ -10,4 +10,4 @@
 - **Supuestos:** sin pago ni login (la cuenta vive en el celular); agregué `entregado`, 3 sucursales con menú y agotado por sucursal, y el scoop como único extra; deshacer = PATCH inverso.
 - **Diseño y calidad:** exploración en [`docs/design`](docs/design/README.md) ([PDF](docs/design/lienzo/grano-lienzo.pdf)) · [capturas](docs/capturas.md) · uso de IA en [`AI.md`](AI.md) · 82 pruebas del dominio, typecheck y lint; axe sin violaciones y teclado verificado de 320 a 1440 px.
 - **Con más tiempo:** SSE en vez de polling, notificación push cuando está listo, tamaños y leches, pruebas e2e en CI, conflictos entre dos barras.
-- **Tiempo:** ~4 h 40 min (del 29/11 a las 22:00 al 30/11 a las 2:40, hora de París).
+- **Tiempo:** ~8 h en cuatro bloques (hora de París): 29/11 de 22:00 a 2:40 (diseño y base) · 30/11 de 11:00 a 12:20 (pruebas en mi celular, ajustes y menú más tranquilo), de 13:20 a 14:30 (revisión contra el brief y video) y de 19:00 a 19:45 (README y cierre).
