@@ -5,6 +5,7 @@ import type { CartLine, ExtrasById, LocationId, MenuById, MenuItem } from '../..
 import { CartBlockedError, useCreateOrder } from '../../queries/orders';
 import { useProfile } from '../../stores/profile';
 import { announce } from '../../ui/announce';
+import { clearToasts } from '../../ui/toast';
 
 interface CheckoutOptions {
   lines: CartLine[];
@@ -66,6 +67,8 @@ export function useCheckout({
       { customer, locationId, lines },
       {
         onSuccess: (order) => {
+          // "Quitaste X · Deshacer" means nothing once the order is sent.
+          clearToasts();
           recordOrder(order.id, lines);
           onOrdered?.();
           navigate(`/pedido/${order.id}`);

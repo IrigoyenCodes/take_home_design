@@ -41,3 +41,6 @@ export function toast(message: string, options: Omit<Partial<Toast>, 'id' | 'mes
 }
 
 export const dismissToast = (id: number) => useToasts.getState().dismiss(id);
+
+/** When the context they belong to is gone (an order was sent, the cart they could undo is empty). */
+export const clearToasts = () => useToasts.setState({ toasts: [] });
