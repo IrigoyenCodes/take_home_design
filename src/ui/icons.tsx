@@ -164,3 +164,10 @@ export const IconHeart = (p: IconProps) => (
     <path d="M12 20 C12 20 4 15 4 9.5 a4.5 4.5 0 0 1 8 -2.8 a4.5 4.5 0 0 1 8 2.8 C20 15 12 20 12 20 Z" />
   </Svg>
 );
+
+export const IconBell = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 16 V11 a6 6 0 0 1 12 0 V16 L20 18 H4 Z" />
+    <path d="M10 21 h4" />
+  </Svg>
+);

@@ -13,6 +13,9 @@ interface ProfileState {
   today: Today | null;
   favorites: Favorite[];
   activeOrderId: number | null;
+  /** Chime on the tracking screen when the order is ready. */
+  soundOn: boolean;
+  setSoundOn: (on: boolean) => void;
   setName: (name: string) => void;
   setLocation: (locationId: LocationId) => void;
   setToday: (today: Today) => void;
@@ -34,6 +37,8 @@ export const useProfile = create<ProfileState>()(
       today: null,
       favorites: [],
       activeOrderId: null,
+      soundOn: true,
+      setSoundOn: (soundOn) => set({ soundOn }),
       setName: (name) => set({ name: name.trim() }),
       setLocation: (locationId) => set({ locationId }),
       setToday: (today) => set({ today }),

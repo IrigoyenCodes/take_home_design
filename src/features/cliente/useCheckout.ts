@@ -5,6 +5,7 @@ import type { CartLine, ExtrasById, LocationId, MenuById, MenuItem } from '../..
 import { CartBlockedError, useCreateOrder } from '../../queries/orders';
 import { useProfile } from '../../stores/profile';
 import { announce } from '../../ui/announce';
+import { unlockSound } from '../../lib/chime';
 import { clearToasts } from '../../ui/toast';
 
 interface CheckoutOptions {
@@ -68,6 +69,8 @@ export function useCheckout({
     }
     setNameError(undefined);
     if (blockedReason || create.isPending) return;
+    // This tap is what lets tracking play the "¡Listo!" chime later, untouched.
+    unlockSound();
     saveName(customer);
     create.mutate(
       { customer, locationId, lines },

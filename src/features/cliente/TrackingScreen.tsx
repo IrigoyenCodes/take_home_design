@@ -8,6 +8,7 @@ import { ordersAhead } from '../../domain/queue';
 import { CUSTOMER_MESSAGE, QUEUE_COLUMNS, STATUS_LABEL } from '../../domain/status';
 import type { CartLine, Order } from '../../domain/types';
 import { ApiError } from '../../lib/api';
+import { playChime, unlockSound } from '../../lib/chime';
 import { formatGrams } from '../../lib/format';
 import { useOrder, useOrdersAt } from '../../queries/orders';
 import { useCart } from '../../stores/cart';
@@ -15,9 +16,10 @@ import { useProfile } from '../../stores/profile';
 import { announce } from '../../ui/announce';
 import { Button, ButtonLink } from '../../ui/Button';
 import { ErrorState } from '../../ui/ErrorState';
-import { IconCheck, IconHeart } from '../../ui/icons';
+import { IconBell, IconCheck, IconHeart } from '../../ui/icons';
 import { Notice } from '../../ui/Notice';
 import { Skeleton } from '../../ui/Skeleton';
+import { Switch } from '../../ui/Switch';
 import { ClientHeader } from './ClientHeader';
 import { SaveFavoriteSheet } from './SaveFavoriteSheet';
 import { useClientData } from './useClientData';
@@ -96,6 +98,8 @@ function Tracking({ order, stale }: { order: Order; stale: boolean }) {
   const hasLocation = useProfile((state) => state.locationId !== null);
   const setLocation = useProfile((state) => state.setLocation);
   const loadCart = useCart((state) => state.load);
+  const soundOn = useProfile((state) => state.soundOn);
+  const setSoundOn = useProfile((state) => state.setSoundOn);
   const [saveOpen, setSaveOpen] = useState(false);
 
   const { status } = order;
@@ -123,8 +127,11 @@ function Tracking({ order, stale }: { order: Order; stale: boolean }) {
         ? `¡Listo, ${firstName}! Pasa a barra y di ${order.id}`
         : CUSTOMER_MESSAGE[status],
     );
-    if (status === 'listo') navigator.vibrate?.([200, 100, 200]);
-  }, [status, firstName, order.id]);
+    if (status === 'listo') {
+      navigator.vibrate?.([200, 100, 200]);
+      if (soundOn) playChime();
+    }
+  }, [status, firstName, order.id, soundOn]);
 
   useEffect(() => {
     if (delivered && activeOrderId === order.id) clearActiveOrder();
@@ -210,6 +217,28 @@ function Tracking({ order, stale }: { order: Order; stale: boolean }) {
               );
             })}
           </ol>
+        )}
+
+        {!ready && !delivered && (
+          <div className={styles.sound}>
+            <IconBell className={styles.soundIcon} />
+            <label htmlFor="sound-on" className={styles.soundLabel}>
+              Avisarme con sonido
+              <span className={styles.soundHint}>Suena cuando tu pedido esté listo</span>
+            </label>
+            <Switch
+              id="sound-on"
+              checked={soundOn}
+              onCheckedChange={(on) => {
+                setSoundOn(on);
+                // Turning it on is a tap: unlock and let them hear what it sounds like.
+                if (on) {
+                  unlockSound();
+                  playChime();
+                }
+              }}
+            />
+          </div>
         )}
 
         <section className={styles.summary} aria-labelledby="summary-title">
