@@ -4,8 +4,7 @@ Exploración hecha antes del código en un lienzo de diseño de claude.ai, expor
 las 21 mesas de trabajo en PNG (abajo, por página) y todas juntas en **[PDF](lienzo/grano-lienzo.pdf)**.
 Lienzo vivo (con el paso 2 del cuestionario jugable): https://claude.ai/artifact/429K4taZpSu1s1PjqLtqzF
 
-> En la exportación, las capturas de otras apps se cambiaron por un recuadro con su descripción: no son nuestras.
-> Lo que tomamos y lo que evitamos de cada una sigue completo.
+> Las capturas de otras apps (App Store y Awwwards, noviembre 2026) se usan solo como referencia de investigación.
 
 ## Decisiones vigentes (29 nov 2026)
 
