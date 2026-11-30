@@ -523,10 +523,10 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 ### F1 · Diseño (9:45–11:45)
 
-- [ ] 20 min moodboard (Blank Street, Blue Bottle, KDS de Toast/Square)
-- [ ] 30 min tokens: paleta con contraste verificado + par tipográfico
-- [ ] 70 min Figma: ticket + cola 1280 · menú + carrito 375 · hoja de estados (carga/vacío/error/agotado/deshacer)
-- ✔ Checkpoint: valores finales en `tokens.css`; link de Figma.
+- [x] Moodboard en el lienzo de diseño (apps de café en México y fuera, Awwwards, KDS)
+- [x] Paleta H "crema y cobalto" con contraste verificado + Hanken Grotesk / JetBrains Mono
+- [x] Bocetos en el lienzo (en lugar de Figma): sucursal, proteína, cuestionario con Granito, cuenta y favoritos; personas y flujos
+- ✔ Checkpoint: valores finales en `tokens.css`; link del lienzo.
 
 ### F2 · Datos (11:45–13:00)
 
@@ -549,13 +549,13 @@ export const useNow = () => useSyncExternalStore(subscribe, () => now);
 
 ### F4 · Cliente (16:45–19:45)
 
-- [ ] Menú + "+" rápido + hoja de producto (60 min)
-- [ ] Carrito: barra + hoja (375) y panel fijo (1280) (40 min)
-- [ ] Agotado en vivo + validación antes del POST (30 min)
-- [ ] Envío del pedido y sus estados (20 min)
-- [ ] Lo de siempre + pill de pedido activo (20 min)
-- [ ] Seguimiento + momento "Listo" (30 min)
-- ✔ Checkpoint: flujo completo con dos ventanas lado a lado (cliente en emulación móvil + barra).
+- [x] F4a · Menú por sucursal: proteína · kcal · azúcar por fila, orden (categoría, más proteína, menos azúcar, precio), "Solo 20 g o más", "+" rápido y hoja de producto con tabla nutrimental y scoop
+- [x] F4b · Carrito: barra + hoja (375) y panel fijo (1280), total de proteína, nombre recordado, envío; agotado en vivo con "Cambiar por…" / "Quitar" y "Pedir" bloqueado con el motivo
+- [x] F4c · Seguimiento: #pedido gigante, 3 pasos, "Hay N pedidos antes del tuyo", momento ¡Listo! en cobalto con vibración y título, "Pedir otra vez", guardar como favorito, 404 y sin conexión
+- [x] F4d · Inicio con tu cuenta: favoritos en 2 toques, "El que más pides", editor con suma en vivo (50 g → 82 g), píldora del pedido activo, bienvenida con Granito
+- [x] F4e · Sucursales: mapa MapLibre (OpenFreeMap recoloreado con tokens, pines de grano, carga con `import()`), lista accesible, "Usar mi ubicación", aviso al cambiar con carrito
+- [x] F4f · Cuestionario: qué entrenaste → cuánta proteína (Granito sube y cambia de cara; slider vertical real) → dónde recoges → "Para ti" + "Lo de siempre"
+- ✔ Checkpoint: flujo completo verificado en Playwright a 375 y 1280 (primera visita → cuestionario → menú → carrito → agotado en vivo → pedido → barra → ¡Listo!).
 
 ### F5 · Pulido (20:30–22:00)
 
