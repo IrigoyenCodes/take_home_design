@@ -1,5 +1,5 @@
 import { QUEUE_COLUMNS } from './status';
-import type { MenuById, Order, OrderStatus } from './types';
+import type { LocationId, MenuById, Order, OrderStatus } from './types';
 
 // Barra queue: what goes first, the "All day" strip and the customer's place in line.
 
@@ -74,4 +74,14 @@ export function soldOutInOrder(order: Order, menuById: MenuById): Set<number> {
       .map((item) => item.menuId)
       .filter((id) => menuById.get(id)?.soldOutAt.includes(order.locationId)),
   );
+}
+
+/** Orders still in the queue per branch ("Polanco Express · 2 en cola" in the barra picker). */
+export function queuedByLocation(orders: readonly Order[]): Partial<Record<LocationId, number>> {
+  const counts: Partial<Record<LocationId, number>> = {};
+  for (const order of orders) {
+    if (order.status === 'entregado') continue;
+    counts[order.locationId] = (counts[order.locationId] ?? 0) + 1;
+  }
+  return counts;
 }

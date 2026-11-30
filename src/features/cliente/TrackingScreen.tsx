@@ -88,7 +88,7 @@ const toLines = (order: Order): CartLine[] =>
 
 function Tracking({ order, stale }: { order: Order; stale: boolean }) {
   const navigate = useNavigate();
-  const { menuById, extrasById } = useClientData(order.locationId);
+  const { menuById, extrasById, location } = useClientData(order.locationId);
   const queue = useOrdersAt(order.locationId);
   const favorites = useProfile((state) => state.favorites);
   const activeOrderId = useProfile((state) => state.activeOrderId);
@@ -165,7 +165,7 @@ function Tracking({ order, stale }: { order: Order; stale: boolean }) {
             <>
               <p className={styles.headline}>¡Listo, {firstName}!</p>
               <p className={styles.sub}>
-                Pasa a barra y di <strong>#{order.id}</strong>
+                Pasa a barra{location && ` en ${location.name}`} y di <strong>#{order.id}</strong>
               </p>
             </>
           ) : (
@@ -180,7 +180,10 @@ function Tracking({ order, stale }: { order: Order; stale: boolean }) {
                     : `Hay ${ahead} ${ahead === 1 ? 'pedido' : 'pedidos'} antes del tuyo`}
                 </p>
               )}
-              <p className={styles.customer}>A nombre de {order.customer}</p>
+              <p className={styles.customer}>
+                A nombre de {order.customer}
+                {location && ` · Recoges en ${location.name}`}
+              </p>
             </>
           )}
         </motion.div>

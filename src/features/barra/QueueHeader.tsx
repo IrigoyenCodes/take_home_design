@@ -13,6 +13,8 @@ const UNDO_KEYS = IS_MAC ? '⌘Z' : 'Ctrl Z';
 interface QueueHeaderProps {
   locationId: LocationId;
   locations: Location[] | undefined;
+  /** Orders in the queue per branch: an order placed at another branch doesn't go unseen. */
+  queued: Partial<Record<LocationId, number>>;
   onLocationChange: (id: LocationId) => void;
   updatedAt: number;
   failing: boolean;
@@ -47,6 +49,7 @@ export function QueueHeader(props: QueueHeaderProps) {
             {(locations ?? []).map((location) => (
               <option key={location.id} value={location.id}>
                 {location.name}
+                {props.queued[location.id] ? ` · ${props.queued[location.id]} en cola` : ''}
               </option>
             ))}
             {!locations && <option value={locationId}>Cargando…</option>}

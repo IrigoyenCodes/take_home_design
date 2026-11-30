@@ -7,6 +7,7 @@ export const keys = {
   /** Prefix for every order query (lists and details). */
   orders: ['orders'] as const,
   ordersAt: (locationId: LocationId) => ['orders', 'list', locationId] as const,
+  ordersAll: ['orders', 'list', 'all'] as const,
   order: (id: number) => ['orders', 'detail', id] as const,
 };
 

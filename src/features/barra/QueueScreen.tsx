@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useDocumentTheme, useDocumentTitle } from '../../app/useDocumentTheme';
 import { soldOutCount } from '../../domain/categories';
-import { allDay, queueColumns } from '../../domain/queue';
+import { allDay, queueColumns, queuedByLocation } from '../../domain/queue';
 import { indexMenu } from '../../domain/types';
 import type { LocationId } from '../../domain/types';
 import { useMediaQuery } from '../../lib/useMediaQuery';
@@ -11,7 +11,7 @@ import { useNow } from '../../lib/useNow';
 import { useWakeLock } from '../../lib/useWakeLock';
 import { useLocations } from '../../queries/catalog';
 import { useMenu } from '../../queries/menu';
-import { useOrdersAt } from '../../queries/orders';
+import { useAllOrders, useOrdersAt } from '../../queries/orders';
 import { ErrorState } from '../../ui/ErrorState';
 import { IconWifiOff } from '../../ui/icons';
 import { AllDayStrip } from './AllDayStrip';
@@ -36,6 +36,7 @@ export function QueueScreen() {
   const [params, setParams] = useSearchParams();
   const locationId = locationFrom(params.get('sucursal'));
   const orders = useOrdersAt(locationId);
+  const allOrders = useAllOrders();
   const menu = useMenu();
   const locations = useLocations();
   const wide = useMediaQuery(WIDE);
@@ -47,6 +48,7 @@ export function QueueScreen() {
   const columns = useMemo(() => queueColumns(orders.data ?? []), [orders.data]);
   const menuById = useMemo(() => indexMenu(menu.data ?? []), [menu.data]);
   const strip = useMemo(() => allDay(orders.data ?? [], menuById), [orders.data, menuById]);
+  const queued = useMemo(() => queuedByLocation(allOrders.data ?? []), [allOrders.data]);
   const locationName = locations.data?.find((l) => l.id === locationId)?.name ?? 'Sucursal';
   const pending = orders.data ? columns.recibido.length : null;
   useDocumentTitle(pending === null ? 'Barra · Grano' : `(${pending}) Barra · Grano`);
@@ -58,6 +60,7 @@ export function QueueScreen() {
       <QueueHeader
         locationId={locationId}
         locations={locations.data}
+        queued={queued}
         onLocationChange={(id) => setParams({ sucursal: id }, { replace: true })}
         updatedAt={orders.dataUpdatedAt}
         failing={failing}

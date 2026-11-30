@@ -35,6 +35,12 @@
 - Los íconos de "¿Qué entrenaste hoy?" decían poco: los cambiamos por **escenas de Granito** haciendo cada entrenamiento.
 - En el paso 2, Granito a **toda pantalla**, como en el boceto.
 
+**Probándola en mi celular (dogfooding):**
+
+- En iPhone no podía arrastrar los gramos: Safari solo mueve un `range` nativo desde su bolita exacta. Ahora Granito y la barra usan un solo manejador de pointer, y el `range` queda para teclado y lector de pantalla.
+- "Pedir" sin nombre parecía no hacer nada: el error quedaba fuera de la vista. Ahora un aviso arriba del botón lleva al campo y lo enfoca.
+- Mi pedido "no aparecía" porque lo hice en otra sucursal: el seguimiento ahora dice dónde recoges y la barra muestra cuántos pedidos hay en cada sucursal.
+
 **Lo que el agente encontró al verificar y corrigió:**
 
 - **Accesibilidad:**

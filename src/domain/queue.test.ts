@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { allDay, ordersAhead, queueColumns, soldOutInOrder, sortColumn } from './queue';
+import {
+  allDay,
+  ordersAhead,
+  queueColumns,
+  queuedByLocation,
+  soldOutInOrder,
+  sortColumn,
+} from './queue';
 import { menuById, order } from './test-fixtures';
 
 const orders = [
@@ -72,5 +79,10 @@ describe('queue', () => {
     expect([...soldOutInOrder(withAcai, menuById)]).toEqual([19]);
     expect(soldOutInOrder({ ...withAcai, locationId: 'coyoacan' }, menuById).size).toBe(0);
     expect(soldOutInOrder({ ...withAcai, status: 'listo' }, menuById).size).toBe(0);
+  });
+
+  it('counts what is still in the queue at each branch', () => {
+    expect(queuedByLocation(orders)).toEqual({ roma: 5, coyoacan: 1 });
+    expect(queuedByLocation([{ ...orders[0]!, status: 'entregado' }])).toEqual({});
   });
 });

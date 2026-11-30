@@ -23,6 +23,17 @@ export function useOrdersAt(locationId: LocationId) {
   });
 }
 
+/** Every branch's orders, for the barra picker counts. Same 3 s polling and pause rule. */
+export function useAllOrders() {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: keys.ordersAll,
+    queryFn: () => api.get<Order[]>('/orders'),
+    refetchInterval: () =>
+      qc.isMutating({ mutationKey: keys.orders }) > 0 ? false : POLL_MS.barra,
+  });
+}
+
 /** Tracking: every 2.5 s until the order is delivered. Stops if the order doesn't exist. */
 export function useOrder(id: number) {
   return useQuery({
