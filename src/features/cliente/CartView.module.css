@@ -158,3 +158,15 @@
 .blocked {
   color: var(--color-ink-muted);
 }
+
+.blocked[data-urgent] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink);
+}
+
+.blocked svg {
+  flex: none;
+  font-size: var(--size-icon);
+}

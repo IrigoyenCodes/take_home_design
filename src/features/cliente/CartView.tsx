@@ -1,10 +1,11 @@
+import type { Ref } from 'react';
 import { replacementFor } from '../../domain/cart';
 import type { CartSummary, ResolvedLine } from '../../domain/cart';
 import type { LocationId, MenuItem, Nutrition } from '../../domain/types';
 import { formatGrams, formatKcal, formatMoney } from '../../lib/format';
 import { Button } from '../../ui/Button';
 import { TextField } from '../../ui/Field';
-import { IconSoldOut, IconSwap, IconTrash } from '../../ui/icons';
+import { IconAlert, IconSoldOut, IconSwap, IconTrash } from '../../ui/icons';
 import { Stepper } from '../../ui/Stepper';
 import styles from './CartView.module.css';
 
@@ -113,11 +114,13 @@ interface NameFieldProps {
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  inputRef?: Ref<HTMLInputElement>;
 }
 
-export function NameField({ value, onChange, error }: NameFieldProps) {
+export function NameField({ value, onChange, error, inputRef }: NameFieldProps) {
   return (
     <TextField
+      ref={inputRef}
       label="¿A nombre de quién?"
       hint="Así te llamamos en barra. Lo recordamos en este celular."
       autoComplete="given-name"
@@ -135,6 +138,9 @@ interface SubmitBarProps {
   submitting: boolean;
   blockedReason?: string;
   submitError?: string;
+  /** "Falta tu nombre para pedir": the button stays usable and takes you to the field. */
+  nameHint?: string;
+  nameHintUrgent?: boolean;
 }
 
 /** The main action, with the reason right above it when it can't be used. */
@@ -144,7 +150,10 @@ export function SubmitBar({
   submitting,
   blockedReason,
   submitError,
+  nameHint,
+  nameHintUrgent = false,
 }: SubmitBarProps) {
+  const hint = blockedReason ? undefined : nameHint;
   return (
     <div className={styles.submit}>
       {submitError && (
@@ -157,13 +166,19 @@ export function SubmitBar({
           {blockedReason}
         </p>
       )}
+      {hint && (
+        <p id="checkout-name" className={styles.blocked} data-urgent={nameHintUrgent || undefined}>
+          {nameHintUrgent && <IconAlert />}
+          {hint}
+        </p>
+      )}
       <Button
         variant="primary"
         size="lg"
         block
         onClick={onSubmit}
         disabled={Boolean(blockedReason) || submitting}
-        aria-describedby={blockedReason ? 'checkout-blocked' : undefined}
+        aria-describedby={blockedReason ? 'checkout-blocked' : hint ? 'checkout-name' : undefined}
       >
         {submitting ? 'Enviando…' : `Pedir · ${formatMoney(total)}`}
       </Button>

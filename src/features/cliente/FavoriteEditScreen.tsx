@@ -176,11 +176,16 @@ function Editor({ favorite, locationId }: { favorite: Favorite; locationId: Loca
         </div>
 
         {!savedName && (
-          <NameField value={checkout.name} onChange={checkout.setName} error={checkout.nameError} />
+          <NameField
+            value={checkout.name}
+            onChange={checkout.setName}
+            error={checkout.nameError}
+            inputRef={checkout.nameRef}
+          />
         )}
-        {(checkout.submitError || checkout.blockedReason) && (
+        {(checkout.submitError || checkout.blockedReason || checkout.nameHint) && (
           <p className={styles.reason} role={checkout.submitError ? 'alert' : undefined}>
-            {checkout.submitError ?? checkout.blockedReason}
+            {checkout.submitError ?? checkout.blockedReason ?? checkout.nameHint}
           </p>
         )}
 

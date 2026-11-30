@@ -50,6 +50,8 @@ export function OrderFavoriteSheet({
           submitting={checkout.submitting}
           blockedReason={checkout.blockedReason}
           submitError={checkout.submitError}
+          nameHint={checkout.nameHint}
+          nameHintUrgent={checkout.nameHintUrgent}
         />
       }
     >
@@ -98,7 +100,12 @@ export function OrderFavoriteSheet({
           )}
         </dl>
         {editingName && (
-          <NameField value={checkout.name} onChange={checkout.setName} error={checkout.nameError} />
+          <NameField
+            value={checkout.name}
+            onChange={checkout.setName}
+            error={checkout.nameError}
+            inputRef={checkout.nameRef}
+          />
         )}
       </div>
     </Sheet>

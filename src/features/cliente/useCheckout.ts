@@ -34,6 +34,7 @@ export function useCheckout({
   const create = useCreateOrder();
   const [name, setName] = useState(savedName);
   const [nameError, setNameError] = useState<string | undefined>();
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const summary = useMemo(
     () => resolveCart(lines, menuById, extrasById, locationId),
@@ -57,7 +58,12 @@ export function useCheckout({
   const submit = () => {
     const customer = name.trim();
     if (!customer) {
-      setNameError('Escribe tu nombre: así te llamamos en barra.');
+      // The field can be below the fold of the sheet: bring it into view and put the cursor
+      // there (on a phone the keyboard opens), so the tap never looks like it did nothing.
+      setNameError('Escribe tu nombre para pedir.');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      nameRef.current?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      nameRef.current?.focus({ preventScroll: true });
       return;
     }
     setNameError(undefined);
@@ -85,6 +91,14 @@ export function useCheckout({
       if (nameError && value.trim()) setNameError(undefined);
     },
     nameError,
+    nameRef,
+    /** Shown above "Pedir" while the name is missing; urgent after a tap without it. */
+    nameHint: name.trim()
+      ? undefined
+      : nameError
+        ? 'Falta tu nombre: escríbelo arriba.'
+        : 'Falta tu nombre para pedir.',
+    nameHintUrgent: Boolean(nameError),
     blockedReason,
     submitError,
     submitting: create.isPending,

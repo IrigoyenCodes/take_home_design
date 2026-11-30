@@ -61,7 +61,12 @@ export function Cart({ wide, locationId, locationName, menu, menuById, extrasByI
           onReplace={replaceLine}
         />
         {orderable && <CartTotals nutrition={summary.nutrition} />}
-        <NameField value={checkout.name} onChange={checkout.setName} error={checkout.nameError} />
+        <NameField
+          value={checkout.name}
+          onChange={checkout.setName}
+          error={checkout.nameError}
+          inputRef={checkout.nameRef}
+        />
         <p className={styles.legend}>Valores aproximados por porción.</p>
       </div>
     );
@@ -74,6 +79,8 @@ export function Cart({ wide, locationId, locationName, menu, menuById, extrasByI
         submitting={checkout.submitting}
         blockedReason={checkout.blockedReason}
         submitError={checkout.submitError}
+        nameHint={checkout.nameHint}
+        nameHintUrgent={checkout.nameHintUrgent}
       />
     ) : undefined;
 
