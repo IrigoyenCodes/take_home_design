@@ -59,7 +59,7 @@ export function QuizScreen() {
   const back = () => (step > 0 ? setStep(step - 1) : navigate(-1));
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-step={step}>
       <header className={styles.top}>
         <p className={styles.progress}>
           {step + 1} de {STEPS}
@@ -147,14 +147,23 @@ interface ProteinStepProps {
   heading: RefObject<HTMLHeadingElement | null>;
 }
 
+const toGrams = (t: number) => {
+  const { min, max, step } = PROTEIN_RANGE;
+  const clamped = Math.min(1, Math.max(0, t));
+  return min + Math.round((clamped * (max - min)) / step) * step;
+};
+
 /**
- * The real control is a vertical range input (arrow keys, "30 gramos, con todo"). Granito is
- * decoration: he climbs with the value and changes face every 10 g.
+ * Granito takes the whole screen and climbs from behind the bottom bar as the grams grow; the
+ * number and his mood ride on his head. The real control is the range input on the right rail
+ * (arrow keys, "30 gramos, con todo"); dragging on Granito is a pointer shortcut to the same value.
  */
 function ProteinStep({ grams, onChange, heading }: ProteinStepProps) {
   const level = granitoLevel(grams);
   const rise = (grams - PROTEIN_RANGE.min) / (PROTEIN_RANGE.max - PROTEIN_RANGE.min);
   const previousLevel = useRef(level.level);
+  const rail = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
 
   // A short buzz when he changes mood (where the phone can).
   useEffect(() => {
@@ -163,43 +172,65 @@ function ProteinStep({ grams, onChange, heading }: ProteinStepProps) {
     navigator.vibrate?.(10);
   }, [level.level]);
 
+  const fromPointer = (clientY: number) => {
+    const box = rail.current?.getBoundingClientRect();
+    if (box) onChange(toGrams(1 - (clientY - box.top) / box.height));
+  };
+
   return (
-    <section className={styles.step} aria-labelledby="quiz-protein">
+    <section className={styles.proteinStep} aria-labelledby="quiz-protein">
       <h1 id="quiz-protein" ref={heading} tabIndex={-1} className={styles.question}>
         ¿Cuánta proteína?
       </h1>
-      <p className={styles.sub}>Por pedido. Te mostramos lo que llega.</p>
+      <p className={styles.sub}>Por pedido. Arrastra a Granito hacia arriba.</p>
 
-      <p className={styles.readout} aria-hidden="true">
-        <span className={styles.grams}>{grams} g</span>
-        <span className={styles.levelLabel}>{level.label}</span>
-      </p>
-
-      <div className={styles.stage}>
-        <div className={styles.granitoTrack} style={{ '--rise': rise } as CSSProperties}>
-          <span className={styles.ground} aria-hidden="true" />
-          <div className={styles.granitoClimb}>
-            <span key={level.level} className={styles.squash}>
-              <Granito mood={level.level} size="var(--size-granito-quiz)" />
-            </span>
-          </div>
+      <div
+        className={styles.stage}
+        style={{ '--rise': rise } as CSSProperties}
+        onPointerDown={(event) => {
+          if (event.target instanceof HTMLInputElement) return;
+          dragging.current = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          fromPointer(event.clientY);
+        }}
+        onPointerMove={(event) => dragging.current && fromPointer(event.clientY)}
+        onPointerUp={() => {
+          dragging.current = false;
+        }}
+        onPointerCancel={() => {
+          dragging.current = false;
+        }}
+      >
+        <div className={styles.granitoClimb} aria-hidden="true">
+          <p className={styles.onHead}>
+            <span className={styles.levelLabel}>{level.label}</span>
+            <span className={styles.bubble}>{grams} g</span>
+          </p>
+          <span key={level.level} className={styles.squash}>
+            <Granito mood={level.level} size="var(--size-granito-stage)" />
+          </span>
         </div>
 
-        <div className={styles.sliderColumn}>
-          <div className={styles.marks} aria-hidden="true">
-            {MARKS.map((mark) => (
-              <button
-                key={mark}
-                type="button"
-                tabIndex={-1}
-                className={styles.mark}
-                data-active={grams >= mark || undefined}
-                onClick={() => onChange(mark)}
-              >
-                {mark} g
-              </button>
-            ))}
+        <div ref={rail} className={styles.rail}>
+          <div className={styles.track} aria-hidden="true">
+            <span className={styles.trackFill} />
+            <span className={styles.thumb} />
           </div>
+          {MARKS.map((mark) => (
+            <span
+              key={mark}
+              aria-hidden="true"
+              className={styles.mark}
+              data-active={grams >= mark || undefined}
+              style={
+                {
+                  '--at': (mark - PROTEIN_RANGE.min) / (PROTEIN_RANGE.max - PROTEIN_RANGE.min),
+                } as CSSProperties
+              }
+            >
+              {mark} g
+            </span>
+          ))}
           <input
             type="range"
             className={styles.slider}

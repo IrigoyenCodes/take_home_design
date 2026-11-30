@@ -163,49 +163,65 @@
   color: var(--color-ink-muted);
 }
 
-/* Step 2: Granito climbs next to a vertical slider. */
-.stage {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-3);
-  height: var(--height-quiz-stage);
+/* Step 2: Granito takes the whole screen. No card behind him: he climbs from behind the
+   bottom bar, the grams ride on his head, the rail on the right is the control. */
+.page[data-step='1'] {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
 }
 
-.granitoTrack {
+.page[data-step='1'] .top {
+  width: 100%;
+}
+
+.page[data-step='1'] .main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.proteinStep {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+.stage {
   --rise: 0.5;
+  --quiz-footer: calc(var(--target-barra) + var(--space-6));
 
   position: relative;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--space-4));
+  touch-action: none;
+  cursor: grab;
 }
 
-/* Granito is always whole: he stands on his shadow at 10 g and jumps up as the grams grow. */
+.stage:active {
+  cursor: grabbing;
+}
+
 .granitoClimb {
   position: absolute;
-  inset-inline: 0;
-  bottom: var(--space-5);
-  display: grid;
-  justify-items: center;
-  transform: translateY(calc(-1 * var(--rise) * var(--granito-travel)));
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-
-.ground {
-  position: absolute;
-  bottom: var(--space-4);
-  left: 50%;
-  width: calc(var(--size-granito-quiz) * 0.6);
-  height: var(--space-3);
-  border-radius: 50%;
-  background: var(--granito-ink);
-  opacity: 0.12;
-  transform: translateX(-50%) scale(calc(1 - var(--rise) * 0.5));
+  bottom: 0;
+  width: var(--size-granito-stage);
+  left: calc(50% - var(--space-2));
+  transform: translateX(-50%)
+    translateY(calc((1 - var(--rise)) * var(--size-granito-stage) * 0.5 - var(--quiz-footer)));
   transition: transform var(--dur-slow) var(--ease-out);
 }
 
 .squash {
   display: block;
+  transform-origin: bottom center;
   animation: squash var(--dur-slow) var(--ease-out);
 }
 
@@ -215,71 +231,132 @@
   }
 }
 
-/* The number and the mood, above the stage so they never cover him. */
-.readout {
+/* "30 g" in a bubble on his head, the mood as a tilted tag next to it. */
+.onHead {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-1);
   margin: 0;
+  transform: translate(-58%, -70%);
+}
+
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-bubble);
+  height: var(--size-bubble);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-20);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow:
+    inset 0 0 0 var(--border-strong) var(--color-ink),
+    var(--shadow-raised);
 }
 
 .levelLabel {
+  order: -1;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   font-size: var(--text-14);
   font-weight: var(--weight-black);
   letter-spacing: var(--tracking-label);
+  white-space: nowrap;
   text-transform: uppercase;
   color: var(--color-bg);
   background: var(--color-ink);
+  transform: rotate(-8deg);
 }
 
-.grams {
-  font-family: var(--font-mono);
-  font-size: var(--text-40);
-  font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--color-accent);
+/* The rail: a visual track + marks; the real range input sits on top, invisible. */
+.rail {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-4);
+  bottom: calc(var(--quiz-footer) + var(--space-4));
+  z-index: 2;
+  width: calc(var(--target-min) + var(--space-8));
 }
 
-.sliderColumn {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: var(--space-2);
+.track {
+  position: absolute;
+  top: 0;
+  right: calc(var(--target-min) / 2 - var(--space-1));
+  bottom: 0;
+  width: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
 }
 
-.marks {
-  display: grid;
-  align-content: space-between;
-  padding: var(--space-2) 0;
+.trackFill {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--rise) * 100%);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  transition: height var(--dur-slow) var(--ease-out);
+}
+
+.thumb {
+  position: absolute;
+  bottom: calc(var(--rise) * 100%);
+  left: 50%;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  box-shadow: inset 0 0 0 var(--space-1) var(--color-surface);
+  transform: translate(-50%, 50%);
+  transition: bottom var(--dur-slow) var(--ease-out);
+}
+
+.rail:has(.slider:focus-visible) .thumb {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
 }
 
 .mark {
-  min-height: var(--target-min);
-  padding: 0 var(--space-3);
-  border: 0;
+  position: absolute;
+  right: calc(var(--target-min) + var(--space-1));
+  bottom: calc(var(--at) * 100%);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
-  font-size: var(--text-14);
+  font-size: var(--text-12);
+  white-space: nowrap;
   color: var(--color-ink-muted);
   background: var(--color-surface-2);
+  transform: translateY(50%);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
 }
 
 .mark[data-active] {
+  font-weight: var(--weight-bold);
   color: var(--color-accent);
-  background: var(--color-accent-soft);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
-/* Vertical range: min at the bottom. Arrow keys still work. */
 .slider {
-  width: var(--target-min);
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
   margin: 0;
+  opacity: 0;
   writing-mode: vertical-lr;
   direction: rtl;
-  accent-color: var(--color-accent);
   cursor: pointer;
 }
 
@@ -294,6 +371,10 @@
   margin-inline: auto;
   padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
   background: var(--color-bg);
+}
+
+.page[data-step='1'] .footer {
+  background: transparent;
 }
 
 .back {
@@ -313,7 +394,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .granitoClimb,
-  .ground,
+  .trackFill,
+  .thumb,
   .card,
   .bar {
     transition: none;
